@@ -1,0 +1,10 @@
+.gradle/
+.android/
+build/
+app/build/
+local.properties
+*.log
+*.db
+*.sqlite3
+analytics.settings
+verification/

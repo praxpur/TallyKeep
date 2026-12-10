@@ -1,0 +1,20 @@
+# Personal data & databases (NEVER push)
+*.db
+*.sqlite3
+导入记录/
+
+# Android / Gradle build & local config
+.gradle/
+.android/
+build/
+**/build/
+local.properties
+*.log
+analytics.settings
+verification/
+
+# Binaries & signing
+*.apk
+*.aab
+*.keystore
+*.jks

@@ -1,0 +1,1 @@
+<resources><color name="launcher_background">#E4E8FF</color><string name="app_name">拾账</string><string name="accessibility_description">读取微信、支付宝、淘宝、美团、美团外卖、京东和拼多多当前可见页面的支付结果；跳过密码和输入框内容，识别结果保存为待确认草稿。</string></resources>

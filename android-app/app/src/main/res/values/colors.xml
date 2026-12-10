@@ -1,0 +1,43 @@
+<resources>
+  <color name="md_theme_primary">#35618e</color>
+  <color name="md_theme_onPrimary">#ffffff</color>
+  <color name="md_theme_primaryContainer">#d1e4ff</color>
+  <color name="md_theme_onPrimaryContainer">#184974</color>
+  <color name="md_theme_secondary">#535f70</color>
+  <color name="md_theme_onSecondary">#ffffff</color>
+  <color name="md_theme_secondaryContainer">#d6e4f7</color>
+  <color name="md_theme_onSecondaryContainer">#3b4858</color>
+  <color name="md_theme_tertiary">#6a5778</color>
+  <color name="md_theme_onTertiary">#ffffff</color>
+  <color name="md_theme_tertiaryContainer">#f2daff</color>
+  <color name="md_theme_onTertiaryContainer">#52405f</color>
+  <color name="md_theme_error">#ba1a1a</color>
+  <color name="md_theme_onError">#ffffff</color>
+  <color name="md_theme_errorContainer">#ffdad6</color>
+  <color name="md_theme_onErrorContainer">#93000a</color>
+  <color name="md_theme_background">#f8f9ff</color>
+  <color name="md_theme_onBackground">#191c20</color>
+  <color name="md_theme_surface">#f8f9ff</color>
+  <color name="md_theme_onSurface">#191c20</color>
+  <color name="md_theme_surfaceVariant">#dfe2eb</color>
+  <color name="md_theme_onSurfaceVariant">#42474e</color>
+  <color name="md_theme_outline">#73777f</color>
+  <color name="md_theme_outlineVariant">#c3c7cf</color>
+  <color name="md_theme_inverseSurface">#2e3135</color>
+  <color name="md_theme_inverseOnSurface">#eff0f7</color>
+  <color name="md_theme_inversePrimary">#a0cafd</color>
+  <color name="md_theme_surfaceDim">#d8dae0</color>
+  <color name="md_theme_surfaceBright">#f8f9ff</color>
+  <color name="md_theme_surfaceContainerLowest">#ffffff</color>
+  <color name="md_theme_surfaceContainerLow">#f2f3f9</color>
+  <color name="md_theme_surfaceContainer">#eceef4</color>
+  <color name="md_theme_surfaceContainerHigh">#e6e8ee</color>
+  <color name="md_theme_surfaceContainerHighest">#e1e2e8</color>
+
+  <color name="amount_green">#0d7a5f</color>
+  <color name="amount_red">#ba1a1a</color>
+  <color name="icon_bg_green">#d6eeeb</color>
+  <color name="icon_bg_red">#f9dedc</color>
+  <color name="icon_type_green">#006a60</color>
+  <color name="icon_type_red">#b3261e</color>
+</resources>

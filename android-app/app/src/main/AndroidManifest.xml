@@ -1,0 +1,48 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.USE_BIOMETRIC"/><uses-permission android:name="android.permission.RECEIVE_SMS"/>
+  <uses-feature android:name="android.hardware.telephony" android:required="false"/>
+  <application android:name=".LedgerApplication" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" android:usesCleartextTraffic="false">
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/></provider>
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+    <activity android:name=".InstallmentsActivity" android:exported="false"/><activity android:name=".AssetsActivity" android:exported="false"/><activity android:name=".CalendarActivity" android:exported="false"/>
+    <activity android:name=".CreditInstallmentsActivity" android:exported="false"/>
+    <activity android:name=".AnnualFeeActivity" android:exported="false"/>
+    <activity android:name=".CreditStatementsActivity" android:exported="false"/>
+    <activity android:name=".RecurringActivity" android:exported="false"/>
+    <activity android:name=".BudgetsActivity" android:exported="false"/>
+    <activity android:name=".SettingsActivity" android:exported="false"/><activity android:name=".SettingsDetailActivity" android:exported="false"/><activity android:name=".BackupExportActivity" android:exported="false"/>
+    <activity android:name=".AccountTypeSelectActivity" android:exported="false"/>
+    <activity android:name=".AccountTypeCreateActivity" android:exported="false"/>
+    <activity android:name=".AccountCreateActivity" android:exported="false"/>
+    <activity android:name=".SearchActivity" android:exported="false"/>
+    <activity android:name=".ReportListActivity" android:exported="false"/>
+    <activity android:name=".LoansActivity" android:exported="false"/>
+    <activity android:name=".ReimbursementActivity" android:exported="false"/>
+    <activity android:name=".PreActivity" android:exported="false"/>
+    <activity android:name=".PreSettleActivity" android:exported="false"/>
+    <activity android:name=".BooksActivity" android:exported="false"/>
+    <activity android:name=".CurrenciesActivity" android:exported="false"/>
+    <activity android:name=".AccountChartActivity" android:exported="false"/>
+    <activity android:name=".AccountSortActivity" android:exported="false"/>
+    <activity android:name=".AutoCaptureAdvanced" android:exported="false"/>
+    <activity android:name=".TagsActivity" android:exported="false"/>
+    <activity android:name=".MembersActivity" android:exported="false"/>
+    <activity android:name=".CategoryManageActivity" android:exported="false"/>
+    <activity android:name=".ImportManageActivity" android:exported="false"/>
+    <activity android:name=".QuickEntryActivity" android:exported="false"/>
+    <activity android:name=".BatchBillsActivity" android:exported="false"/>
+    <activity android:name=".BillRecycleBinActivity" android:exported="false"/><activity android:name=".BookRecycleBinActivity" android:exported="false"/><activity android:name=".AccountRecycleBinActivity" android:exported="false"/>
+    <service android:name=".NotificationCapture" android:label="拾账通知识别" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter></service>
+    <service android:name=".CreditDueReminders$Service" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
+    <service android:name=".RecurringJobService" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
+    <service android:name=".ScreenCapture" android:label="拾账支付页面识别" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility"/></service>
+  <receiver android:name=".RecurringRunner" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
+  <receiver android:name=".BackupReminders" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
+  <receiver android:name=".LedgerWidgets$Month" android:exported="true" android:label="本月收支"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_month"/></receiver><receiver android:name=".LedgerWidgets$Today" android:exported="true" android:label="今日收支"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today"/></receiver><receiver android:name=".LedgerWidgets$Recent" android:exported="true" android:label="最近账单"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_recent"/></receiver><receiver android:name=".LedgerWidgets$Quick" android:exported="true" android:label="快速记账"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick"/></receiver><receiver android:name=".SmsCapture" android:exported="true" android:permission="android.permission.BROADCAST_SMS"><intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED"/></intent-filter></receiver></application>
+</manifest>
+
+
+
+
+

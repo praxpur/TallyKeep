@@ -1,0 +1,22 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'cn.localledger.app'
+    compileSdk 36
+    defaultConfig { applicationId 'cn.localledger.app'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1.0'; testInstrumentationRunner 'cn.localledger.app.LedgerCheckRunner' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    testOptions { unitTests.includeAndroidResources = true }
+}
+
+
+
+dependencies { implementation 'com.google.android.material:material:1.13.0'; implementation 'com.airbnb.android:lottie:6.4.1'; testImplementation 'junit:junit:4.13.2'; testImplementation 'org.robolectric:robolectric:4.14.1' }
+
+tasks.withType(Test).configureEach {
+    def testHome = layout.buildDirectory.dir('robolectric-home').get().asFile
+    doFirst { testHome.mkdirs() }
+    systemProperty 'user.home', testHome.absolutePath
+    systemProperty 'java.io.tmpdir', testHome.absolutePath
+    systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+    maxParallelForks = 1
+}
