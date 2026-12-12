@@ -1011,14 +1011,14 @@ public class XiaoxingSettingsAndAccountUiTest {
   }
 
   @Test
-  public void drawerUsesSongtiBrandAndOmitsRedundantAccountBudgetEntry() {
+  public void drawersShowBilingualBrandWithSongtiChineseName() {
     MainActivity main = Robolectric.buildActivity(MainActivity.class).setup().get();
     try {
       View root = main.findViewById(android.R.id.content);
       TextView brand = findTextView(root, "拾账");
       assertNotNull(brand);
       assertEquals(DrawerBrandHelper.songtiTypeface(), brand.getTypeface());
-      assertNotNull(findTextView(root, "本地手账"));
+      assertNotNull(findTextView(root, "TallyKeep"));
       assertNull(findTextView(root, "账户与预算"));
     } finally {
       Shadows.shadowOf(Looper.getMainLooper()).idle();
@@ -1032,7 +1032,7 @@ public class XiaoxingSettingsAndAccountUiTest {
       TextView brand = findTextView(root, "拾账");
       assertNotNull(brand);
       assertEquals(DrawerBrandHelper.songtiTypeface(), brand.getTypeface());
-      assertNotNull(findTextView(root, "本地手账"));
+      assertNotNull(findTextView(root, "TallyKeep"));
     } finally {
       Shadows.shadowOf(Looper.getMainLooper()).idle();
       assets.finish();

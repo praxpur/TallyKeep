@@ -2,15 +2,16 @@ package cn.localledger.app;
 
 import android.content.Context;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.io.File;
 
-/** Editorial Songti (宋体) brand header shared by navigation drawers. */
+/** Bilingual brand header shared by the home and accounts drawers. */
 final class DrawerBrandHelper {
   private static final String[] SONGTI_PATHS =
       new String[] {
@@ -51,20 +52,17 @@ final class DrawerBrandHelper {
 
   static View createHeader(
       Context context,
-      int accent,
       int text,
       int muted,
       boolean dark,
       TextView subtitleView) {
     float density = context.getResources().getDisplayMetrics().density;
-    int dp2 = Math.round(2 * density);
     int dp10 = Math.round(10 * density);
     int dp12 = Math.round(12 * density);
-    int dp14 = Math.round(14 * density);
     int dp16 = Math.round(16 * density);
-    int dp22 = Math.round(22 * density);
     int dp24 = Math.round(24 * density);
     int dp40 = Math.round(40 * density);
+    int dp48 = Math.round(48 * density);
 
     LinearLayout container = new LinearLayout(context);
     container.setOrientation(LinearLayout.VERTICAL);
@@ -74,42 +72,36 @@ final class DrawerBrandHelper {
     titleRow.setOrientation(LinearLayout.HORIZONTAL);
     titleRow.setGravity(Gravity.CENTER_VERTICAL);
 
-    Typeface songti = songtiTypeface();
+    ImageView mark = new ImageView(context);
+    mark.setImageResource(R.mipmap.ic_launcher);
+    mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(dp48, dp48);
+    markParams.setMarginEnd(dp12);
+    titleRow.addView(mark, markParams);
+
+    LinearLayout wordmark = new LinearLayout(context);
+    wordmark.setOrientation(LinearLayout.VERTICAL);
+    titleRow.addView(wordmark, new LinearLayout.LayoutParams(0, -2, 1));
 
     TextView brand = new TextView(context);
-    brand.setText("拾账");
-    brand.setTextSize(30);
+    brand.setText(R.string.brand_chinese);
+    brand.setTextSize(26);
     brand.setTextColor(text);
-    brand.setTypeface(songti);
-    brand.setLetterSpacing(0.16f);
+    brand.setTypeface(songtiTypeface());
+    brand.setLetterSpacing(0.08f);
     brand.setIncludeFontPadding(false);
-    titleRow.addView(brand);
+    wordmark.addView(brand);
 
-    View verticalRule = new View(context);
-    verticalRule.setBackgroundColor((muted & 0x00FFFFFF) | 0x44000000);
-    LinearLayout.LayoutParams ruleLp = new LinearLayout.LayoutParams(Math.max(1, Math.round(density)), dp14);
-    ruleLp.leftMargin = dp12;
-    ruleLp.rightMargin = dp10;
-    titleRow.addView(verticalRule, ruleLp);
-
-    TextView colophon = new TextView(context);
-    colophon.setText("本地手账");
-    colophon.setTextSize(11);
-    colophon.setTextColor((muted & 0x00FFFFFF) | 0xB8000000);
-    colophon.setTypeface(songti);
-    colophon.setLetterSpacing(0.14f);
-    titleRow.addView(colophon);
+    TextView english = new TextView(context);
+    english.setText(R.string.brand_english);
+    english.setTextSize(13);
+    english.setTextColor(muted);
+    english.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+    english.setSingleLine(true);
+    english.setEllipsize(TextUtils.TruncateAt.END);
+    wordmark.addView(english);
 
     container.addView(titleRow);
-
-    View accentBar = new View(context);
-    GradientDrawable barBg = new GradientDrawable();
-    barBg.setColor(accent);
-    barBg.setCornerRadius(density);
-    accentBar.setBackground(barBg);
-    LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(dp22, dp2);
-    barLp.topMargin = dp10;
-    container.addView(accentBar, barLp);
 
     if (subtitleView != null) {
       subtitleView.setTextSize(13);

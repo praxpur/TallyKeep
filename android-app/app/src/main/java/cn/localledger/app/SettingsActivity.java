@@ -331,7 +331,7 @@ public final class SettingsActivity extends Activity {
     ui.gap(body, 2);
     body.addView(settingRow(R.drawable.setting_ref_ic_widgets_outline, "桌面小组件数据配置", "小组件展示账本、周期与脱敏设置", 1, () -> WidgetDataConfig.show(this, this::show)));
     ui.gap(body, 2);
-    body.addView(settingRow(R.drawable.setting_ref_ic_information_outline, "关于", "拾账 0.1.0 · 纯本地离线记账", 2,
+    body.addView(settingRow(R.drawable.setting_ref_ic_information_outline, "关于", getString(R.string.brand_about_title), 2,
         () -> SettingsDetailActivity.start(this, SettingsDetailActivity.SCREEN_ABOUT)));
   }
 

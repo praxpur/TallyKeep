@@ -1,6 +1,10 @@
-# 拾账
+# 拾账 · TallyKeep
 
-拾账是一款本地 Android 记账应用，用于管理日常账单、账户和预算，也支持从旧记账数据迁移。
+![拾账 TallyKeep 品牌封面](docs/images/tallykeep-cover.png)
+
+拾账是一款本地 Android 记账应用。用它记录日常收支、管理账户和预算，或把旧账单迁入同一本账。
+
+[数据导入与备份](docs/data-and-migration.md) · [构建与测试](#构建与测试)
 
 ## 功能
 
@@ -11,6 +15,8 @@
 - 数据迁移。支持拾账备份、小布账单 JSON、微信支付和支付宝账单 CSV。历史记忆文字和 ZIP 附件可分别导入。见 [数据导入、备份与迁移](docs/data-and-migration.md)。
 
 ## 构建与测试
+
+有仓库访问权限后，可运行 `git clone https://github.com/praxpur/TallyKeep.git` 获取源码。
 
 准备 JDK 17、Android SDK Platform 36 和 Build-Tools 35.0.0。在 Android Studio 中打开 `android-app/`，选择本机 SDK 路径并同步 Gradle。命令行可通过 `JAVA_HOME` 指向 JDK，通过 `ANDROID_HOME` 或 `android-app/local.properties` 中的 `sdk.dir` 指定 SDK。Gradle Wrapper 使用 8.14.3。[AGP 8.11 构建环境说明](https://developer.android.com/build/releases/agp-8-11-0-release-notes)
 
@@ -37,6 +43,7 @@ Debug APK 位于 `android-app/app/build/outputs/apk/debug/app-debug.apk`。最�
 | `android-app/app/src/main/` | Java 主程序、SQLite、界面、识别和导入逻辑 |
 | `android-app/app/src/test/` | JUnit 与 Robolectric 测试 |
 | `android-app/app/src/androidTest/` | 设备端检查，使用测试数据或隔离数据库 |
+| `android-app/assets/` | TallyKeep 图标，可用于项目介绍 |
 | `docs/` | 使用与迁移说明 |
 | `准备迁移数据库.py` | 将已解析的小布账单整理为用于核对的 SQLite 中间库 |
 

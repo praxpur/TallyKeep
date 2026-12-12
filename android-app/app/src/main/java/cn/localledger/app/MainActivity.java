@@ -197,7 +197,7 @@ public final class MainActivity extends Activity {
   private void refreshDrawerBillCount(){if(!drawerCountDirty||drawerCountView==null)return;drawerCountDirty=false;drawerCountView.setText("已记录 "+queryBillCount()+" 笔账单");}
   private View buildSidebarDrawer(){
     ScrollView drawerScroll=new ScrollView(this);drawerScroll.setFillViewport(true);drawerScroll.setClickable(true);drawerScroll.setBackgroundColor(surfaceLow);
-    LinearLayout panel=col();pad(panel,0,0,0,24);boolean dark=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;drawerCountView=label("已记录 "+queryBillCount()+" 笔账单",13,muted,false);drawerCountDirty=false;panel.addView(DrawerBrandHelper.createHeader(this,accent,text,muted,dark,drawerCountView));
+    LinearLayout panel=col();pad(panel,0,0,0,24);boolean dark=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;drawerCountView=label("已记录 "+queryBillCount()+" 笔账单",13,muted,false);drawerCountDirty=false;panel.addView(DrawerBrandHelper.createHeader(this,text,muted,dark,drawerCountView));
     panel.addView(drawerItem(R.drawable.reference_ic_menu_auto,"自动记账",this::openAutoSettings));
     panel.addView(drawerItem(R.drawable.reference_ic_menu_cycle,"周期记账",()->startActivity(new Intent(this,RecurringActivity.class))));
     panel.addView(drawerItem(R.drawable.reference_ic_menu_ysyf,"应收应付",()->PreActivity.start(this)));

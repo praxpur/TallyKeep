@@ -291,8 +291,8 @@ public final class SettingsDetailActivity extends Activity {
     body.addView(
         ui.infoCard(
             R.drawable.setting_ref_ic_information_outline,
-            "拾账 · 版本 0.1.0",
-            "纯本地离线记账应用。未声明网络权限，不含任何 Web 或云端同步功能，所有账单、账户、分类规则与附件仅保存在本机。"));
+            getString(R.string.brand_about_title),
+            "版本 0.1.0 · 本地离线记账。账单、账户、分类规则和附件保存在本机。"));
     ui.gap(body, 10);
     body.addView(
         ui.infoCard(

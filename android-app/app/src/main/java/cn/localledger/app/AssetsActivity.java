@@ -281,7 +281,7 @@ public final class AssetsActivity extends Activity {
         (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
             == Configuration.UI_MODE_NIGHT_YES;
     drawerCaption = text("本地账本", 13, muted);
-    panel.addView(DrawerBrandHelper.createHeader(this, accent, ink, muted, dark, drawerCaption));
+    panel.addView(DrawerBrandHelper.createHeader(this, ink, muted, dark, drawerCaption));
     panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_auto, "自动记账", () -> SettingsActivity.start(this, SettingsActivity.PAGE_AUTO)));
     panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_cycle, "周期记账", () -> startActivity(new Intent(this, RecurringActivity.class))));
     panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_ysyf, "应收应付", () -> PreActivity.start(this)));
