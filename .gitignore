@@ -1,17 +1,48 @@
-# Personal data & databases (NEVER push)
-*.db
-*.sqlite3
+# Local user data and migration artifacts
+/个人数据/
+/private-data/
+/移植分析/
+/outputs/
+BreenoMemory/
+Pixel17实测/
 导入记录/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
+*.zip
+*.xlsx
+*.inspect.ndjson
+小布账单*.json
+小布记忆*.json
+xiaobu-bills*.json
+xiaobu-memories*.json
+xiaobu-memory-library*.html
+拾账备份*.json
+Pixel数据导入*.json
+旧数据-*.json
+preview-账单明细.png
+preview-说明.png
 
 # Android / Gradle build & local config
 .gradle/
 .android/
+.idea/
+*.iml
 build/
-**/build/
 local.properties
 *.log
 analytics.settings
 verification/
+__pycache__/
 
 # Binaries & signing
 *.apk

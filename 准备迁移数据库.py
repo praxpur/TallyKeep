@@ -1,17 +1,21 @@
-"""Create a local migration database from the recovered Xiaobu backup."""
-import json, sqlite3
+"""Create a review database from an already resolved Xiaobu bill export."""
+
+import argparse
+import json
+import os
+import sqlite3
+from contextlib import closing
 from decimal import Decimal
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-root = Path(__file__).resolve().parent.parent
-source = root / '小布账单-原始解析.json'
-target = root / 'Pixel记账' / '小布账单-迁移数据库.sqlite3'
-data = json.loads(source.read_text(encoding='utf-8'), parse_float=Decimal)
-if target.exists():
-    raise SystemExit('目标文件已存在，停止以免覆盖。')
-conn = sqlite3.connect(target)
-try:
-    with conn:
+
+def encode_record(record):
+    return json.dumps(record, ensure_ascii=False, default=str, separators=(',', ':'))
+
+
+def write_database(path, bills, categories):
+    with closing(sqlite3.connect(path)) as conn, conn:
         conn.executescript('''
         CREATE TABLE bills (source_id TEXT PRIMARY KEY, transaction_time_ms INTEGER NOT NULL,
           transaction_type TEXT NOT NULL, amount_yuan TEXT NOT NULL, category TEXT NOT NULL,
@@ -21,18 +25,63 @@ try:
         CREATE TABLE categories (source_id TEXT PRIMARY KEY, name TEXT, original_json TEXT NOT NULL);
         CREATE INDEX bills_transaction_time ON bills(transaction_time_ms);
         ''')
-        encode = lambda v: json.dumps(v, ensure_ascii=False, default=str, separators=(',', ':'))
-        for b in data['bills']:
+        for bill in bills:
             conn.execute('INSERT INTO bills VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (
-                str(b['billId']), int(b['transactionTime']), b['transactionType'],
-                str(b['amount']), b['category'], b.get('merchant_name'), b.get('product_name'),
-                b.get('paymentSource'), b.get('paymentMethod'), b.get('transactionStatus'),
-                int(bool(b.get('isDuplicate'))), b.get('remarks'), b.get('detail'), encode(b)))
-        for c in data['bills_category'] + data['bills_system_category']:
-            conn.execute('INSERT INTO categories VALUES (?,?,?)', (c['categoryId'], c.get('content'), encode(c)))
-    result = conn.execute('PRAGMA integrity_check').fetchone()[0]
-    counts = conn.execute('SELECT count(*), count(DISTINCT source_id), sum(possible_duplicate) FROM bills').fetchone()
-    assert result == 'ok' and counts == (len(data['bills']), len(data['bills']), 85), (result, counts)
-    print('数据库完整性:', result, '账单数/唯一 ID/疑似重复:', counts)
-finally:
-    conn.close()
+                str(bill['billId']), int(bill['transactionTime']), bill['transactionType'],
+                str(bill['amount']), bill['category'], bill.get('merchant_name'),
+                bill.get('product_name'), bill.get('paymentSource'), bill.get('paymentMethod'),
+                bill.get('transactionStatus'), int(bool(bill.get('isDuplicate'))),
+                bill.get('remarks'), bill.get('detail'), encode_record(bill),
+            ))
+        for category in categories:
+            conn.execute('INSERT INTO categories VALUES (?,?,?)', (
+                category['categoryId'], category.get('content'), encode_record(category),
+            ))
+
+        integrity = conn.execute('PRAGMA integrity_check').fetchone()[0]
+        bill_count, unique_ids, duplicates = conn.execute('''
+            SELECT count(*), count(DISTINCT source_id), coalesce(sum(possible_duplicate), 0)
+            FROM bills
+        ''').fetchone()
+        expected_duplicates = sum(bool(bill.get('isDuplicate')) for bill in bills)
+        if integrity != 'ok' or (bill_count, unique_ids, duplicates) != (
+            len(bills), len(bills), expected_duplicates,
+        ):
+            raise sqlite3.DatabaseError('生成的数据库未通过完整性或账单数量检查。')
+        return bill_count, unique_ids, duplicates
+
+
+def main():
+    local_archive = Path(__file__).resolve().parent.parent / '个人数据'
+    parser = argparse.ArgumentParser(description='将已解析的小布账单整理为 SQLite 核对库。')
+    parser.add_argument('source', nargs='?', type=Path, help='账单 JSON 路径',
+                        default=local_archive / '小布导出' / '小布账单-原始解析.json')
+    parser.add_argument('target', nargs='?', type=Path, help='新 SQLite 文件路径',
+                        default=local_archive / '拾账迁移' / '小布账单-迁移数据库.sqlite3')
+    args = parser.parse_args()
+
+    try:
+        if args.target.exists():
+            raise FileExistsError('目标文件已存在。请选择新的输出路径。')
+        data = json.loads(args.source.read_text(encoding='utf-8-sig'), parse_float=Decimal)
+        bills = data['bills']
+        categories = data['bills_category'] + data['bills_system_category']
+        if not isinstance(bills, list) or not isinstance(categories, list):
+            raise ValueError('账单与分类字段应为数组。')
+
+        with TemporaryDirectory(prefix='xiaobu-review-', dir=args.target.parent) as directory:
+            pending = Path(directory) / 'review.sqlite3'
+            counts = write_database(pending, bills, categories)
+            # Windows rename and POSIX link both fail if another run has created the target.
+            if os.name == 'nt':
+                pending.rename(args.target)
+            else:
+                os.link(pending, args.target)
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as error:
+        parser.exit(1, f'无法生成核对库：{error}\n')
+
+    print('数据库完整性：通过。账单数、唯一 ID 数、疑似重复数：', counts)
+
+
+if __name__ == '__main__':
+    main()
