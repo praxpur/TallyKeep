@@ -77,4 +77,17 @@
 
 ## 五、修复提交与验证记录
 
-> 待全部修复提交并完成构建与单元测试后补充提交哈希与验证结果。
+### 提交历史
+- `ff7f22a` — `docs: record full codebase audit report`
+- `b1c7a61` — `refactor: remove dead classes and unreachable legacy methods`
+- `1ac5d28` — `fix: surface hidden entries and unify sidebar drawers`
+- `31d6733` — `fix: unify UI bars, BillDetailSheet inset, and dialog button styling`
+- `776379b` — `fix: prevent AppLock spurious lock, budget form reset, and invalid dialog dismiss`
+- `25b7128` — `fix: enforce active-book isolation and align book-deletion copy`
+- `1bce361` — `fix: unify multi-currency conversion and quick-entry currency handling`
+- `a4caac7` — `fix: unify bill validation, detail sheet, deletion UX, and widget refresh`
+
+### 最终构建与单元测试验证
+执行命令：`.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest --offline --no-daemon`
+- **构建状态**：`BUILD SUCCESSFUL`（`compileDebugKotlin` **0 错误、0 警告**）
+- **单元测试**：`161` 项测试全部通过（`failures: 0`、`errors: 0`、`skipped: 0`）
