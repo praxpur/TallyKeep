@@ -7,25 +7,17 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.database.SQLException
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.text.InputType
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
-import android.widget.ArrayAdapter
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -34,12 +26,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.NumberPicker
 import android.widget.ScrollView
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
-import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
@@ -104,12 +94,9 @@ class MainActivity : Activity() {
 
     private var billSearch = ""
     private var billDirection = "全部"
-    private var memorySearch = ""
-    private var memoryCollection = ""
     private var duplicateOnly = false
     private var statsExcludeDuplicates = false
     private var statsDirection = "expenses"
-    private var memoryOffset = 0
 
     private var drillYear = 0
     private var drillMonth = 0
@@ -422,34 +409,6 @@ class MainActivity : Activity() {
         return d
     }
 
-    private fun segmentedAction(title: String, detail: String?, mode: Int, click: Runnable): View {
-        val r = row()
-        pad(r, 16, 13, 16, 13)
-        r.background = segmentedShape(surface, mode)
-        val c = col()
-        c.addView(label(title, 15, text, true))
-        if (detail != null) {
-            val sub = label(detail, 12, muted, false)
-            pad(sub, 0, 3, 0, 0)
-            c.addView(sub)
-        }
-        r.addView(c, LinearLayout.LayoutParams(0, -2, 1f))
-        r.addView(label("›", 22, muted, false))
-        r.setOnClickListener {
-            drawer?.let {
-                if (it.isDrawerOpen(GravityCompat.START)) it.closeDrawer(GravityCompat.START)
-            }
-            click.run()
-        }
-        return r
-    }
-
-    private fun drawerSectionTitle(title: String): TextView {
-        val t = label(title, 13, accent, true)
-        pad(t, 8, 16, 8, 6)
-        return t
-    }
-
     private fun drawerItem(icon: Int, title: String, click: Runnable): View {
         val entry = row()
         entry.gravity = Gravity.CENTER_VERTICAL
@@ -528,31 +487,6 @@ class MainActivity : Activity() {
         panel.addView(drawerItem(R.drawable.reference_ic_book_outline, "商户分类规则") { manageCategoryRules() })
         drawerScroll.addView(panel)
         return drawerScroll
-    }
-
-    private fun menuButton(): AppCompatImageButton {
-        val button = object : AppCompatImageButton(this) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                val cx = width / 2f
-                val cy = height / 2f
-                val halfW = dp(9f).toFloat()
-                val dy = dp(5.5f).toFloat()
-                paint.color = text
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = dp(2.2f).toFloat()
-                paint.strokeCap = Paint.Cap.ROUND
-                canvas.drawLine(cx - halfW, cy - dy, cx + halfW, cy - dy, paint)
-                canvas.drawLine(cx - halfW, cy, cx + halfW, cy, paint)
-                canvas.drawLine(cx - halfW, cy + dy, cx + halfW, cy + dy, paint)
-            }
-        }
-        val ripple = (accent and 0x00ffffff) or 0x33000000
-        button.background = RippleDrawable(ColorStateList.valueOf(ripple), shape(surfaceLow, 22), null)
-        button.contentDescription = "打开侧栏设置"
-        button.setOnClickListener { drawer?.openDrawer(GravityCompat.START) }
-        return button
     }
 
     private fun syncBackCallback() {
@@ -1051,56 +985,6 @@ class MainActivity : Activity() {
             targetBody.addView(label(subtitle, 13, muted, false))
             gap(targetBody, 18)
         }
-    }
-
-    private fun showCalendarPage() {
-        val targetBody = body ?: return
-        val back = row()
-        val button = label("‹  返回账单", 16, accent, true)
-        pad(button, 0, 0, 20, 8)
-        button.setOnClickListener {
-            page = 0
-            show()
-        }
-        back.addView(button)
-        targetBody.addView(back)
-        header("收支日历", "每天一格，查看收入和支出")
-        val first = Calendar.getInstance()
-        first.set(Calendar.DAY_OF_MONTH, 1)
-        first.set(Calendar.HOUR_OF_DAY, 0)
-        first.set(Calendar.MINUTE, 0)
-        first.set(Calendar.SECOND, 0)
-        first.set(Calendar.MILLISECOND, 0)
-        first.add(Calendar.MONTH, monthShift)
-        val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        targetBody.addView(
-            LedgerCalendar.create(
-                this,
-                first,
-                { b -> billMatches(b) },
-                { selected ->
-                    drillYear = selected.get(Calendar.YEAR)
-                    drillMonth = selected.get(Calendar.MONTH)
-                    drillDay = selected.get(Calendar.DAY_OF_MONTH)
-                    drillCategory = ""
-                    drillDirection = "all"
-                    drillSkipDuplicate = false
-                    drillApplyBillFilter = true
-                    drillReturnPage = 6
-                    page = 5
-                    show()
-                },
-                { changed ->
-                    val now = Calendar.getInstance()
-                    monthShift = (changed.get(Calendar.YEAR) - now.get(Calendar.YEAR)) * 12 + changed.get(Calendar.MONTH) - now.get(Calendar.MONTH)
-                },
-                text,
-                muted,
-                accent,
-                surface,
-                dark
-            )
-        )
     }
 
     private fun showBills() {
@@ -1741,21 +1625,6 @@ class MainActivity : Activity() {
         return more
     }
 
-    private fun gapHorizontal(l: LinearLayout, w: Int) {
-        l.addView(View(this), LinearLayout.LayoutParams(dp(w.toFloat()), 1))
-    }
-
-    private fun smallButton(textValue: String, r: Runnable): TextView {
-        val t = label(textValue, 14, accent, true)
-        pad(t, 20, 12, 20, 12)
-        t.background = shape(accentSoft, 22)
-        t.setOnClickListener { r.run() }
-        val p = LinearLayout.LayoutParams(-2, -2)
-        p.setMargins(dp(5f), 0, dp(5f), 0)
-        t.layoutParams = p
-        return t
-    }
-
     private fun billDetail(bill: JSONObject) {
         BillDetailSheet.show(this, bill, { confirmBillDeletion(bill, true) }, { show() })
     }
@@ -2024,52 +1893,6 @@ class MainActivity : Activity() {
         return card
     }
 
-    private fun monthNavigation(current: Calendar): LinearLayout {
-        val period = row()
-        val buttonSize = dp(56f)
-        period.addView(monthArrow(-1), LinearLayout.LayoutParams(buttonSize, buttonSize))
-        val selectedMonth = SimpleDateFormat("yyyy年 M月", Locale.CHINA).format(current.time)
-        val month = label("$selectedMonth ▾", 17, text, true)
-        month.gravity = Gravity.CENTER
-        month.minHeight = dp(48f)
-        month.contentDescription = "选择年月"
-        month.setOnClickListener { chooseMonth(current) }
-        period.addView(month, LinearLayout.LayoutParams(0, -2, 1f))
-        period.addView(monthArrow(1), LinearLayout.LayoutParams(buttonSize, buttonSize))
-        return period
-    }
-
-    private fun monthArrow(direction: Int): AppCompatImageButton {
-        val button = object : AppCompatImageButton(this) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            private val chevron = Path()
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                val x = width / 2f
-                val y = height / 2f
-                paint.color = accent
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = dp(3f).toFloat()
-                paint.strokeCap = Paint.Cap.ROUND
-                paint.strokeJoin = Paint.Join.ROUND
-                chevron.reset()
-                chevron.moveTo(x - direction * dp(5f), y - dp(10f))
-                chevron.lineTo(x + direction * dp(5f), y)
-                chevron.lineTo(x - direction * dp(5f), y + dp(10f))
-                canvas.drawPath(chevron, paint)
-            }
-        }
-        val ripple = (accent and 0x00ffffff) or 0x33000000
-        button.background = RippleDrawable(ColorStateList.valueOf(ripple), shape(accentSoft, 28), null)
-        button.contentDescription = if (direction < 0) "上个月" else "下个月"
-        button.setOnClickListener {
-            monthShift += direction
-            offset = 0
-            show()
-        }
-        return button
-    }
-
     private fun chooseMonth(current: Calendar) {
         val pickers = row()
         pickers.gravity = Gravity.CENTER
@@ -2279,51 +2102,6 @@ class MainActivity : Activity() {
             TransferDetails.matchesAccountNames(this, b, billSearch)
     }
 
-    private fun billFilter() {
-        val box = col()
-        pad(box, 20, 0, 20, 0)
-        val query = EditText(this)
-        query.setSingleLine(true)
-        query.hint = "搜索商户、账户、分类或备注"
-        query.setText(billSearch)
-        box.addView(query)
-        val dir = Spinner(this)
-        val options = arrayOf("全部", "支出", "收入", "转账")
-        dir.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, options)
-        dir.setSelection(options.indexOf(billDirection))
-        box.addView(dir)
-        val dup = CheckBox(this)
-        dup.text = "只看疑似重复"
-        dup.isChecked = duplicateOnly
-        box.addView(dup)
-        MaterialAlertDialogBuilder(this)
-            .setTitle("筛选当月账单")
-            .setView(box)
-            .setPositiveButton("应用") { _, _ ->
-                billSearch = query.text.toString().trim()
-                billDirection = options[dir.selectedItemPosition]
-                duplicateOnly = dup.isChecked
-                offset = 0
-                tabDirty[TAB_HOME] = true
-                renderTab(TAB_HOME, 0)
-            }
-            .setNeutralButton("清除") { _, _ ->
-                billSearch = ""
-                billDirection = "全部"
-                duplicateOnly = false
-                offset = 0
-                tabDirty[TAB_HOME] = true
-                renderTab(TAB_HOME, 0)
-            }
-            .setNegativeButton("取消", null)
-            .show()
-    }
-
-    private fun openFile(request: Int) {
-        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-        startActivityForResult(i, request)
-    }
-
     private fun manageCategoryRules() {
         val sources = ArrayList<String>()
         val merchants = ArrayList<String>()
@@ -2381,258 +2159,6 @@ class MainActivity : Activity() {
         SettingsActivity.start(this, SettingsActivity.PAGE_CATEGORIES)
     }
 
-    private fun memoryMatches(m: JSONObject): Boolean {
-        if (memorySearch.isNotEmpty() && !m.toString().lowercase(Locale.ROOT).contains(memorySearch.lowercase(Locale.ROOT))) {
-            return false
-        }
-        if (memoryCollection.isEmpty()) return true
-        val ids = m.optJSONArray("collectionIds")
-        if (ids != null) {
-            for (i in 0 until ids.length()) {
-                if (memoryCollection == ids.optString(i)) return true
-            }
-        }
-        return false
-    }
-
-    private fun showMemories() {
-        val targetBody = body ?: return
-        header("记忆", "浏览已导入的文字、合集和附件")
-        val tools = row()
-        tools.addView(
-            smallButton("搜索") {
-                val q = EditText(this)
-                q.setSingleLine(true)
-                q.hint = "标题、内容或来源"
-                q.setText(memorySearch)
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("搜索记忆")
-                    .setView(q)
-                    .setPositiveButton("搜索") { _, _ ->
-                        memorySearch = q.text.toString().trim()
-                        memoryOffset = 0
-                        show()
-                    }
-                    .setNeutralButton("清除") { _, _ ->
-                        memorySearch = ""
-                        memoryOffset = 0
-                        show()
-                    }
-                    .setNegativeButton("取消", null)
-                    .show()
-            }
-        )
-        tools.addView(smallButton("合集") { chooseMemoryCollection() })
-        targetBody.addView(tools)
-        gap(targetBody, 12)
-        val list = ArrayList<JSONObject>()
-        val db = Ledger(this)
-        try {
-            db.readableDatabase.rawQuery("SELECT raw FROM memories ORDER BY created_time DESC, id", null).use { c ->
-                while (c.moveToNext()) {
-                    try {
-                        val m = JSONObject(c.getString(0))
-                        if (memoryMatches(m)) list.add(m)
-                    } catch (_: JSONException) {
-                    }
-                }
-            }
-        } finally {
-            db.close()
-        }
-        targetBody.addView(
-            label(
-                "记忆 · " + list.size + " 条" + (if (memorySearch.isEmpty()) "" else " · 搜索中") + (if (memoryCollection.isEmpty()) "" else " · 已选合集"),
-                17,
-                text,
-                true
-            )
-        )
-        gap(targetBody, 10)
-        val end = Math.min(list.size, memoryOffset + PAGE_SIZE)
-        for (i in memoryOffset until end) {
-            val m = list[i]
-            var title = m.optString("title")
-            if (title.isEmpty()) title = "未命名记忆"
-            var summary = m.optString("summary")
-            if (summary.isEmpty()) summary = m.optString("dataText")
-            summary = summary.replace("\n", " ")
-            if (summary.length > 90) summary = summary.substring(0, 90) + "…"
-            val desc = date(m.optLong("createdTime")) + " · " + m.optString("appName") + "\n" + summary
-            targetBody.addView(action(title, desc) { memoryDetail(m) })
-            gap(targetBody, 8)
-        }
-        if (list.isEmpty()) targetBody.addView(label("没有匹配的记忆，可在数据管理中导入。", 14, muted, false))
-        val paging = row()
-        paging.gravity = Gravity.CENTER
-        if (memoryOffset > 0) {
-            paging.addView(
-                smallButton("上一页") {
-                    memoryOffset = Math.max(0, memoryOffset - PAGE_SIZE)
-                    show()
-                }
-            )
-        }
-        if (end < list.size) {
-            paging.addView(
-                smallButton("下一页") {
-                    memoryOffset += PAGE_SIZE
-                    show()
-                }
-            )
-        }
-        targetBody.addView(paging)
-    }
-
-    private fun chooseMemoryCollection() {
-        val ids = ArrayList<String>()
-        val names = ArrayList<String>()
-        ids.add("")
-        names.add("全部记忆")
-        val db = Ledger(this)
-        try {
-            db.readableDatabase.rawQuery("SELECT id,raw FROM memory_collections ORDER BY id", null).use { c ->
-                while (c.moveToNext()) {
-                    try {
-                        val x = JSONObject(c.getString(1))
-                        ids.add(c.getString(0))
-                        val n = x.optString("collectionName")
-                        names.add(if (n == "#bill_collection#") "账单合集" else n)
-                    } catch (_: JSONException) {
-                    }
-                }
-            }
-        } finally {
-            db.close()
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle("选择合集")
-            .setItems(names.toTypedArray()) { _, w ->
-                memoryCollection = ids[w]
-                memoryOffset = 0
-                show()
-            }
-            .show()
-    }
-
-    private fun memoryDetail(m: JSONObject) {
-        val detail = col()
-        pad(detail, 20, 0, 20, 12)
-        detail.addView(label(date(m.optLong("createdTime")) + " · " + m.optString("appName"), 12, muted, false))
-        val summary = m.optString("summary")
-        var content = m.optString("dataTextCleanup")
-        if (content.isEmpty()) content = m.optString("dataText")
-        if (summary.isNotEmpty()) detail.addView(label(summary, 14, text, false))
-        if (content.isNotEmpty() && content != summary) {
-            gap(detail, 12)
-            detail.addView(label(content, 14, text, false))
-        }
-        val attachments = LinkedHashSet<String>()
-        val shot = m.optString("screenshot")
-        val audio = m.optString("audioFile")
-        if (shot.isNotEmpty()) attachments.add(shot)
-        if (audio.isNotEmpty()) attachments.add(audio)
-        val arr = m.optJSONArray("attachments")
-        if (arr != null) {
-            for (i in 0 until arr.length()) {
-                val a = arr.optJSONObject(i)
-                if (a != null) {
-                    var path = a.optString("path")
-                    if (path.isEmpty()) path = a.optString("uri")
-                    if (path.isNotEmpty()) attachments.add(path)
-                }
-            }
-        }
-        if (attachments.isNotEmpty()) {
-            gap(detail, 14)
-            detail.addView(label("附件", 16, text, true))
-            var n = 0
-            for (path in attachments) {
-                n++
-                detail.addView(action("打开附件 $n", null) { MemoryAttachments.open(this, path) })
-                gap(detail, 4)
-            }
-        }
-        val scroll = ScrollView(this)
-        scroll.addView(detail)
-        MaterialAlertDialogBuilder(this)
-            .setTitle(m.optString("title", "记忆详情"))
-            .setView(scroll)
-            .setPositiveButton("关闭", null)
-            .show()
-    }
-
-    private fun categoryDisplay(db: Ledger, code: String): String =
-        CategoryStore.displayName(CategoryStore.byId(db.readableDatabase), code)
-
-    private fun showCapture() {
-        val targetBody = body ?: return
-        header("自动识别", "开启后识别的交易会先等待确认")
-        targetBody.addView(action("支付页面识别", "识别微信、支付宝及购物应用的支付成功页面") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
-        gap(targetBody, 8)
-        targetBody.addView(action("支付宝通知识别", "通过通知访问读取支付提醒") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) })
-        gap(targetBody, 8)
-        targetBody.addView(
-            action(
-                "通知识别悬浮提示",
-                if (Settings.canDrawOverlays(this)) "已允许在其他应用上显示" else "为支付宝通知启用悬浮显示权限"
-            ) {
-                try {
-                    startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-                } catch (_: Exception) {
-                    notice("无法打开悬浮窗设置，请在系统设置中为拾账允许显示在其他应用上层。")
-                }
-            }
-        )
-        gap(targetBody, 24)
-        targetBody.addView(label("待确认", 19, text, true))
-        gap(targetBody, 12)
-        var count = 0
-        val db = Ledger(this)
-        try {
-            db.readableDatabase.rawQuery(
-                "SELECT id,time,amount,direction,status,source,merchant,category,category_reason,payment_method,possible_duplicate,time_source FROM candidates ORDER BY observed_at DESC LIMIT 100",
-                null
-            ).use { c ->
-                while (c.moveToNext()) {
-                    count++
-                    val id = c.getString(0)
-                    val amount = c.getString(2)
-                    val dir = c.getString(3)
-                    val status = c.getString(4)
-                    val source = c.getString(5)
-                    val merchant = c.getString(6)
-                    val suggested = c.getString(7)
-                    val reason = c.getString(8)
-                    val method = c.getString(9)
-                    val duplicate = c.getString(10)
-                    val timeSource = c.getString(11)
-                    val time = c.getLong(1)
-                    val desc = date(time) + " · 建议分类：" + categoryDisplay(db, suggested) +
-                        (if (merchant.isEmpty()) "" else " · $merchant") +
-                        (if (duplicate.isEmpty()) "" else " · 疑似重复")
-                    targetBody.addView(
-                        action(source + "  " + (if ("income" == dir) "收入" else "支出") + " ¥" + amount, desc) {
-                            confirmCandidate(id, amount, dir, status, source, merchant, suggested, reason, method, duplicate, timeSource, time)
-                        }
-                    )
-                    gap(targetBody, 8)
-                }
-            }
-        } finally {
-            db.close()
-        }
-        if (count == 0) {
-            val empty = col()
-            pad(empty, 20, 22, 20, 22)
-            empty.background = shape(surface, 20)
-            empty.addView(label("暂无待确认记录", 15, text, true))
-            gap(empty, 4)
-            empty.addView(label("识别到交易后会显示在这里。", 13, muted, false))
-            targetBody.addView(empty)
-        }
-    }
-
     private fun confirmCandidate(
         id: String,
         amount: String,
@@ -2667,7 +2193,6 @@ class MainActivity : Activity() {
     companion object {
         const val EXTRA_OPEN_CANDIDATE = "cn.localledger.app.OPEN_CANDIDATE"
         private const val CALENDAR = 15
-        private const val PAGE_SIZE = 40
         private const val TAB_HOME = 0
         private const val TAB_ACCOUNT = 1
         private const val TAB_REPORT = 2

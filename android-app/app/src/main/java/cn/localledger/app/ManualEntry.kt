@@ -178,13 +178,6 @@ object ManualEntry {
         private val bodyPath = Path()
         private val tmpRect = android.graphics.RectF()
 
-        @Suppress("unused")
-        fun setTintColor(color: Int) {
-            tintColor = color
-            stroke.color = color
-            invalidateSelf()
-        }
-
         override fun draw(canvas: Canvas) {
             val b = bounds
             val size = min(b.width(), b.height()).toFloat()
@@ -1671,13 +1664,6 @@ object ManualEntry {
             if (index !in 0 until categoryDirections.size) return false
             val kind = categoryDirections[index]
             return kind.isEmpty() || "all" == kind || kind == (if (selectedDirection == 0) "expenses" else "income")
-        }
-
-        @Suppress("unused")
-        fun visibleCategories(): ArrayList<Int> {
-            val visible = ArrayList<Int>()
-            for (i in ids.indices) if (categoryAvailable(i)) visible.add(i)
-            return visible
         }
 
         fun firstAvailableCategory(): Int {
