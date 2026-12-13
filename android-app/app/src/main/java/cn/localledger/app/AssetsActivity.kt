@@ -274,8 +274,7 @@ class AssetsActivity : Activity() {
         setContentView(drawer)
     }
 
-    private fun refreshDrawerBillCount() {
-        val caption = drawerCaption ?: return
+    private fun queryBillCount(): Long {
         var count = 0L
         val db = Ledger(this)
         try {
@@ -285,7 +284,12 @@ class AssetsActivity : Activity() {
         } finally {
             db.close()
         }
-        caption.text = "已记录 $count 笔账单"
+        return count
+    }
+
+    private fun refreshDrawerBillCount() {
+        val caption = drawerCaption ?: return
+        caption.text = "已记录 ${queryBillCount()} 笔账单"
     }
 
     private fun prepareSubpage(managementPalette: Boolean) {
@@ -347,6 +351,7 @@ class AssetsActivity : Activity() {
         val lp = LinearLayout.LayoutParams(0, -2, 1f)
         lp.leftMargin = dp(12)
         entry.addView(label, lp)
+        entry.contentDescription = title
         entry.setOnClickListener {
             accountDrawer?.closeDrawer(GravityCompat.START)
             action()
@@ -361,30 +366,47 @@ class AssetsActivity : Activity() {
         val panel = col()
         panel.setPadding(0, 0, 0, dp(24))
         val dark = isNight()
-        val caption = text("本地账本", 13, muted)
+        val caption = text("已记录 ${queryBillCount()} 笔账单", 13, muted)
         drawerCaption = caption
         panel.addView(DrawerBrandHelper.createHeader(this, ink, muted, dark, caption))
         panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_auto, "自动记账") { SettingsActivity.start(this, SettingsActivity.PAGE_AUTO) })
         panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_cycle, "周期记账") { startActivity(Intent(this, RecurringActivity::class.java)) })
         panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_ysyf, "应收应付") { PreActivity.start(this) })
+        panel.addView(accountDrawerItem(R.drawable.ic_ledger_calendar, "收支日历") { startActivity(Intent(this, CalendarActivity::class.java)) })
         panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_setting, "设置") { SettingsActivity.start(this, SettingsActivity.PAGE_HOME) })
         val data = text("数据", 12, muted)
         data.setPadding(dp(24), dp(16), dp(16), dp(4))
         panel.addView(data)
         panel.addView(accountDrawerItem(R.drawable.reference_ic_local_export, "备份与导入导出") { BackupExportActivity.start(this, BackupExportActivity.TAB_BACKUP) })
+        panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_import, "账单导入与映射") { ImportManageActivity.start(this) })
         panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_delete, "回收站") { BillRecycleBin.show(this) })
         val tools = text("账单工具", 12, muted)
         tools.setPadding(dp(24), dp(16), dp(16), dp(4))
         panel.addView(tools)
+        panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_bx, "报销管理") { ReimbursementActivity.start(this) })
+        panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_ysyf, "借贷往来") { LoansActivity.start(this) })
+        panel.addView(accountDrawerItem(R.drawable.setting_ref_ic_bookmark_multiple_outline, "标签与成员") {
+            MaterialAlertDialogBuilder(this).setTitle("标签与成员")
+                .setItems(arrayOf("标签管理", "成员与角色")) { _, which ->
+                    startActivity(Intent(this, if (which == 0) TagsActivity::class.java else MembersActivity::class.java))
+                }
+                .setNegativeButton("取消", null)
+                .show()
+        })
+        panel.addView(accountDrawerItem(R.drawable.account_ref_cash, "多币种与汇率") { CurrenciesActivity.start(this) })
         panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_bx, "退款记录") { Refunds.list(this) { show() } })
         panel.addView(accountDrawerItem(R.drawable.setting_ref_ic_pencil_outline, "批量编辑") { BatchBills.show(this) { show() } })
+        panel.addView(accountDrawerItem(R.drawable.setting_ref_ic_bookmark_multiple_outline, "账单分类管理") {
+            SettingsActivity.start(this, SettingsActivity.PAGE_CATEGORIES)
+        })
+        panel.addView(accountDrawerItem(R.drawable.reference_ic_book_outline, "商户分类规则") {
+            SettingsDetailActivity.start(this, SettingsDetailActivity.SCREEN_CATEGORY_RULES)
+        })
         val assetTools = text("资产与账户", 12, muted)
         assetTools.setPadding(dp(24), dp(16), dp(16), dp(4))
         panel.addView(assetTools)
-        panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_ysyf, "资产趋势与分布") { AccountChartActivity.start(this) })
+        panel.addView(accountDrawerItem(R.drawable.reference_ic_chart_outline, "资产趋势与分布") { AccountChartActivity.start(this) })
         panel.addView(accountDrawerItem(R.drawable.account_ref_sort, "账户与分组排序") { AccountSortActivity.start(this) })
-        panel.addView(accountDrawerItem(R.drawable.reference_ic_menu_bx, "借贷往来管理") { LoansActivity.start(this) })
-        panel.addView(accountDrawerItem(R.drawable.account_ref_cash, "多币种与汇率") { CurrenciesActivity.start(this) })
         scroll.addView(panel)
         return scroll
     }
@@ -671,6 +693,8 @@ class AssetsActivity : Activity() {
             }
             gap(16)
             boxSegmented("分期管理", "逐期确认生成账单", 0) { startActivity(Intent(this, InstallmentsActivity::class.java)) }
+            gap(2)
+            boxSegmented("信用分期", "信用卡消费/账单分期与占额管理", 1) { CreditInstallmentsActivity.openChooser(this) }
             gap(2)
             boxSegmented("周期记账", "日、周、月、季、年任务与自动执行", 2) { startActivity(Intent(this, RecurringActivity::class.java)) }
         } finally {

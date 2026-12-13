@@ -467,6 +467,7 @@ class MainActivity : Activity() {
         panel.addView(drawerItem(R.drawable.reference_ic_menu_auto, "自动记账") { openAutoSettings() })
         panel.addView(drawerItem(R.drawable.reference_ic_menu_cycle, "周期记账") { startActivity(Intent(this, RecurringActivity::class.java)) })
         panel.addView(drawerItem(R.drawable.reference_ic_menu_ysyf, "应收应付") { PreActivity.start(this) })
+        panel.addView(drawerItem(R.drawable.ic_ledger_calendar, "收支日历") { openCalendar() })
         panel.addView(drawerItem(R.drawable.reference_ic_menu_setting, "设置") { openSettings() })
         val data = label("数据", 12, muted, true)
         pad(data, 24, 16, 16, 4)
@@ -485,6 +486,11 @@ class MainActivity : Activity() {
         panel.addView(drawerItem(R.drawable.setting_ref_ic_pencil_outline, "批量编辑") { BatchBills.show(this) { show() } })
         panel.addView(drawerItem(R.drawable.setting_ref_ic_bookmark_multiple_outline, "账单分类管理") { addCategory() })
         panel.addView(drawerItem(R.drawable.reference_ic_book_outline, "商户分类规则") { manageCategoryRules() })
+        val assetTools = label("资产与账户", 12, muted, true)
+        pad(assetTools, 24, 16, 16, 4)
+        panel.addView(assetTools)
+        panel.addView(drawerItem(R.drawable.reference_ic_chart_outline, "资产趋势与分布") { AccountChartActivity.start(this) })
+        panel.addView(drawerItem(R.drawable.account_ref_sort, "账户与分组排序") { AccountSortActivity.start(this) })
         drawerScroll.addView(panel)
         return drawerScroll
     }
@@ -863,6 +869,10 @@ class MainActivity : Activity() {
         titleView.setOnClickListener { BooksActivity.start(this) }
         top.addView(titleView, LinearLayout.LayoutParams(-2, dp(56f)))
         top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        top.addView(
+            toolbarIcon(R.drawable.ic_ledger_calendar, "收支日历") { openCalendar() },
+            LinearLayout.LayoutParams(dp(48f), dp(56f))
+        )
         top.addView(
             toolbarIcon(R.drawable.reference_ic_action_search, "搜索账单") { SearchActivity.start(this) },
             LinearLayout.LayoutParams(dp(48f), dp(56f))

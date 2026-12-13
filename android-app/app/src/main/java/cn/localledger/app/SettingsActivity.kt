@@ -374,8 +374,21 @@ class SettingsActivity : Activity() {
         })
 
         body.addView(sUi.sectionTitle("数据管理"))
-        body.addView(settingRow("备份与导入导出", "本机 JSON 备份恢复、导入导出与回收站", 3) {
+        body.addView(settingRow("备份与导入导出", "本机 JSON 备份恢复与第三方账单导入导出", 0) {
             BackupExportActivity.start(this, BackupExportActivity.TAB_BACKUP)
+        })
+        sUi.gap(body, 2)
+        body.addView(settingRow("回收站", "恢复已删除的账单、账本与账户", 2) {
+            BillRecycleBin.show(this)
+        })
+
+        body.addView(sUi.sectionTitle("专项规则"))
+        body.addView(settingRow("报销管理设置", "默认收款账户、统计口径与自动标记分类", 0) {
+            ReimbursementSettings.show(this)
+        })
+        sUi.gap(body, 2)
+        body.addView(settingRow("预算结转设置", "配置月度预算结余与超支自动结转规则", 2) {
+            BudgetRollover.showSettings(this) {}
         })
     }
 

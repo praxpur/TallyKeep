@@ -453,7 +453,9 @@ object ManualEntry {
             settings.setPadding(dp(a, 12), dp(a, 16), dp(a, 12), dp(a, 16))
             settings.background = selectableRipple(24)
             settings.contentDescription = "记账设置"
-            settings.setOnClickListener { ManualEntrySettings.show(a) }
+            settings.setOnClickListener {
+                SettingsDetailActivity.start(a, SettingsDetailActivity.SCREEN_ENTRY_OPTIONS)
+            }
             toolbar.addView(settings, LinearLayout.LayoutParams(dp(a, 48), dp(a, 56)))
             appBar.addView(toolbar)
 

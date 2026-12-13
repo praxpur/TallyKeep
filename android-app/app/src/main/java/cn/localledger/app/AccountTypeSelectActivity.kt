@@ -155,6 +155,17 @@ class AccountTypeSelectActivity : Activity() {
         }
         row.addView(textCol, colParams)
 
+        if (!spec.builtIn) {
+            val more = ImageButton(this).apply {
+                setImageResource(R.drawable.category_ref_ic_action_more)
+                imageTintList = ColorStateList.valueOf(ui.muted)
+                setBackgroundColor(Color.TRANSPARENT)
+                contentDescription = "管理自定义类型"
+                setOnClickListener { onTypeLongPressed(spec) }
+            }
+            row.addView(more, LinearLayout.LayoutParams(ui.dp(40f), ui.dp(40f)))
+        }
+
         row.setOnClickListener { onTypeSelected(spec) }
         row.setOnLongClickListener {
             onTypeLongPressed(spec)
