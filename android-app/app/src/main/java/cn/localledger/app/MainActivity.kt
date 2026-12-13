@@ -1021,7 +1021,9 @@ class MainActivity : Activity() {
             var hasLinkedRefund = false
             val recent = ArrayList<JSONObject>(recentLimit)
             val activeBookId = BookStore.getActiveBookId(this)
-            db.readableDatabase.rawQuery(
+            val rdb = db.readableDatabase
+            val baseSym = CurrencyStore.symbol(CurrencyStore.getBaseCurrency(this))
+            rdb.rawQuery(
                 "SELECT raw FROM bills WHERE transaction_time>=? AND transaction_time<? ORDER BY transaction_time DESC,id",
                 arrayOf(qStart.toString(), qEnd.toString())
             ).use { c ->
@@ -1031,18 +1033,23 @@ class MainActivity : Activity() {
                         if (!BookStore.billMatchesBook(b, activeBookId)) continue
                         val t = b.optLong("transactionTime")
                         if (!hasLinkedRefund && b.optString("refundOf", "").isNotEmpty()) hasLinkedRefund = true
+                        val billCurrency = b.optString("currency", "").trim()
+                        val rawInc = BillAccounting.income(b)
+                        val rawExp = BillAccounting.expense(b)
+                        val convInc = if (rawInc.signum() != 0) (CurrencyStore.convertToBase(this, rdb, rawInc, billCurrency) ?: rawInc) else rawInc
+                        val convExp = if (rawExp.signum() != 0) (CurrencyStore.convertToBase(this, rdb, rawExp, billCurrency) ?: rawExp) else rawExp
                         if (t >= first.timeInMillis && t < next.timeInMillis) {
-                            budgetSpent = budgetSpent.add(BillAccounting.expense(b))
+                            budgetSpent = budgetSpent.add(convExp)
                             if (billMatches(b)) {
-                                income = income.add(BillAccounting.income(b))
-                                expense = expense.add(BillAccounting.expense(b))
+                                income = income.add(convInc)
+                                expense = expense.add(convExp)
                                 if (recent.size < recentLimit) recent.add(b)
                             }
                         }
                         if (t >= today.timeInMillis && t < tomorrow.timeInMillis) {
                             hasTodayBills = true
-                            todayIncome = todayIncome.add(BillAccounting.income(b))
-                            todayExpense = todayExpense.add(BillAccounting.expense(b))
+                            todayIncome = todayIncome.add(convInc)
+                            todayExpense = todayExpense.add(convExp)
                         }
                     } catch (_: Exception) {
                     }
@@ -1095,9 +1102,9 @@ class MainActivity : Activity() {
                             this,
                             accentSoft,
                             text,
-                            "¥" + money(income.subtract(expense)),
-                            "¥" + money(income),
-                            "¥" + money(expense),
+                            baseSym + money(income.subtract(expense)),
+                            baseSym + money(income),
+                            baseSym + money(expense),
                             ""
                         )
                     )
@@ -1112,8 +1119,8 @@ class MainActivity : Activity() {
                             accentSoft,
                             accent,
                             todayTitle,
-                            "¥" + money(todayIncome),
-                            "¥" + money(todayExpense),
+                            baseSym + money(todayIncome),
+                            baseSym + money(todayExpense),
                             hasTodayBills
                         )
                         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -1144,8 +1151,8 @@ class MainActivity : Activity() {
                         accentSoft,
                         accent,
                         todayTitle,
-                        "¥" + money(todayIncome),
-                        "¥" + money(todayExpense),
+                        baseSym + money(todayIncome),
+                        baseSym + money(todayExpense),
                         hasTodayBills
                     )
                     val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -1357,6 +1364,15 @@ class MainActivity : Activity() {
                     }
                     val db = Ledger(this)
                     try {
+                        val accCurrency = if (accName != null) {
+                            AccountProfiles.read(db.writableDatabase, entry.accountId)
+                                .optString("currency", "")
+                                .trim()
+                                .ifEmpty { "CNY" }
+                        } else {
+                            CurrencyStore.getBaseCurrency(this)
+                        }
+                        b.put("currency", accCurrency)
                         db.insertManualBill(b)
                     } finally {
                         db.close()
@@ -1713,7 +1729,13 @@ class MainActivity : Activity() {
                         if (statsExcludeDuplicates && bill.optBoolean("isDuplicate")) continue
                         val direction = BillAccounting.direction(bill)
                         if (direction != "income" && direction != "expenses") continue
-                        val value = BillAccounting.amount(bill)
+                        val rawValue = BillAccounting.amount(bill)
+                        val billCurrency = bill.optString("currency", "").trim()
+                        val value = if (rawValue.signum() != 0) {
+                            CurrencyStore.convertToBase(this, db.readableDatabase, rawValue, billCurrency) ?: rawValue
+                        } else {
+                            rawValue
+                        }
                         val date = Calendar.getInstance()
                         date.timeInMillis = bill.getLong("transactionTime")
                         val index = period.index(date.timeInMillis)
@@ -2039,10 +2061,12 @@ class MainActivity : Activity() {
         var sum = BigDecimal.ZERO
         var drillIncome = BigDecimal.ZERO
         var drillExpense = BigDecimal.ZERO
+        val baseSym = CurrencyStore.symbol(CurrencyStore.getBaseCurrency(this))
         val db = Ledger(this)
         try {
-            categories = CategoryStore.byId(db.readableDatabase)
-            db.readableDatabase.rawQuery(
+            val rdb = db.readableDatabase
+            categories = CategoryStore.byId(rdb)
+            rdb.rawQuery(
                 "SELECT raw FROM bills WHERE transaction_time>=? AND transaction_time<? ORDER BY transaction_time DESC,id",
                 arrayOf(start.timeInMillis.toString(), end.timeInMillis.toString())
             ).use { c ->
@@ -2059,11 +2083,21 @@ class MainActivity : Activity() {
                         val code = item.optString("category")
                         val name = CategoryStore.displayName(categories, code)
                         if (drillCategory.isNotEmpty() && drillCategory != name) continue
-                        val amount = BillAccounting.amount(item)
+                        val billCurrency = item.optString("currency", "").trim()
+                        val rawAmount = BillAccounting.amount(item)
+                        val convAmount = if (rawAmount.signum() != 0) {
+                            CurrencyStore.convertToBase(this, rdb, rawAmount, billCurrency) ?: rawAmount
+                        } else {
+                            rawAmount
+                        }
+                        val rawInc = BillAccounting.income(item)
+                        val rawExp = BillAccounting.expense(item)
+                        val convInc = if (rawInc.signum() != 0) (CurrencyStore.convertToBase(this, rdb, rawInc, billCurrency) ?: rawInc) else rawInc
+                        val convExp = if (rawExp.signum() != 0) (CurrencyStore.convertToBase(this, rdb, rawExp, billCurrency) ?: rawExp) else rawExp
                         entries.add(item)
-                        if ("transfer" != BillAccounting.direction(item)) sum = sum.add(amount)
-                        drillIncome = drillIncome.add(BillAccounting.income(item))
-                        drillExpense = drillExpense.add(BillAccounting.expense(item))
+                        if ("transfer" != BillAccounting.direction(item)) sum = sum.add(convAmount)
+                        drillIncome = drillIncome.add(convInc)
+                        drillExpense = drillExpense.add(convExp)
                     } catch (_: Exception) {
                     }
                 }
@@ -2078,7 +2112,7 @@ class MainActivity : Activity() {
         gap(total, 3)
         total.addView(
             label(
-                if ("all" == drillDirection) "收入 ¥" + money(drillIncome) + "   支出 ¥" + money(drillExpense) else "¥" + money(sum),
+                if ("all" == drillDirection) "收入 $baseSym${money(drillIncome)}   支出 $baseSym${money(drillExpense)}" else "$baseSym${money(sum)}",
                 if ("all" == drillDirection) 16 else 23,
                 text,
                 true
@@ -2106,8 +2140,9 @@ class MainActivity : Activity() {
             val source = item.optString("paymentSource")
             val subtitle = date(time) + " · " + name + (if (source.isEmpty()) "" else " · $source") +
                 (if (item.optBoolean("isDuplicate")) " · 疑似重复" else "")
+            val rowSym = CurrencyStore.symbol(item.optString("currency", "CNY"))
             val amount = (if ("transfer" == item.optString("transactionType")) "↔" else if ("income" == item.optString("transactionType")) "+" else "−") +
-                "¥" + item.optString("amount")
+                rowSym + item.optString("amount")
             targetBody.addView(SwipeDeleteRow(this, action("$who  $amount", subtitle) { billDetail(item) }) { confirmBillDeletion(item, false) })
             gap(targetBody, 6)
         }

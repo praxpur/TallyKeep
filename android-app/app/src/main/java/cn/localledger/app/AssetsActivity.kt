@@ -906,6 +906,7 @@ class AssetsActivity : Activity() {
         }
 
         var creditAccount = "信用账户" == item[2] || "信用卡" == item[2]
+        var accountCurrency = ""
         val attrLines = ArrayList<String>()
         val profileLedger = Ledger(this)
         try {
@@ -918,8 +919,15 @@ class AssetsActivity : Activity() {
             }
             val expiry = AccountExpiry.descriptions(db)[id]
             if (expiry != null) attrLines.add(expiry)
-            val currency = profile.optString("currency", "")
-            attrLines.add(if (currency == "CNY") "币种  人民币（CNY）" else "币种  未设置")
+            val currency = profile.optString("currency", "").trim()
+            accountCurrency = currency
+            attrLines.add(
+                when {
+                    currency == "CNY" -> "币种  人民币（CNY）"
+                    currency.isNotEmpty() -> "币种  $currency"
+                    else -> "币种  未设置"
+                }
+            )
             val cardNum = profile.optString("card_number", "")
             if (cardNum.isNotEmpty()) attrLines.add("卡号  $cardNum")
             if (!profile.optBoolean("include_in_net", true)) attrLines.add("状态  不计入净资产")
@@ -1087,7 +1095,8 @@ class AssetsActivity : Activity() {
                         val time = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA).format(Date(bill.optLong("transactionTime")))
                         val positive = if (transfer) !from else "income" == direction
                         val labelTitle = (if (BillAccounting.refund(bill)) "退款 · " else "") + who
-                        val amountStr = (if (positive) "+" else "−") + "¥" + bill.optString("amount")
+                        val rowSym = CurrencyStore.symbol(bill.optString("currency", accountCurrency.ifEmpty { "CNY" }))
+                        val amountStr = (if (positive) "+" else "−") + rowSym + bill.optString("amount")
                         matchingBills.add(bill)
                         billTexts.add(arrayOf(labelTitle, time, amountStr))
                         billPositives.add(positive)
@@ -1098,7 +1107,8 @@ class AssetsActivity : Activity() {
         } finally {
             billLedger.close()
         }
-        accountMonth.text = "本月收入 ¥${money(monthIncome)}  支出 ¥${money(monthExpense)}（仅已关联账单）" +
+        val accSym = CurrencyStore.symbol(accountCurrency.ifEmpty { "CNY" })
+        accountMonth.text = "本月收入 $accSym${money(monthIncome)}  支出 $accSym${money(monthExpense)}（仅已关联账单）" +
             if (hasRefund) "\n${BillAccounting.POLICY_NOTE}" else ""
         if (matchingBills.isEmpty()) {
             colView.addView(

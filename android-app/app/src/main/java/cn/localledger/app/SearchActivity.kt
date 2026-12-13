@@ -867,8 +867,15 @@ class SearchActivity : Activity() {
                         val bill = JSONObject(c.getString(0))
                         if (!matchesFilters(bill, needle)) continue
                         matchedBills.add(bill)
-                        totalIncome = totalIncome.add(BillAccounting.income(bill))
-                        totalExpense = totalExpense.add(BillAccounting.expense(bill))
+                        val billCurrency = bill.optString("currency", "").trim()
+                        val rawInc = BillAccounting.income(bill)
+                        val rawExp = BillAccounting.expense(bill)
+                        totalIncome = totalIncome.add(
+                            if (rawInc.signum() != 0) (CurrencyStore.convertToBase(this, db, rawInc, billCurrency) ?: rawInc) else rawInc
+                        )
+                        totalExpense = totalExpense.add(
+                            if (rawExp.signum() != 0) (CurrencyStore.convertToBase(this, db, rawExp, billCurrency) ?: rawExp) else rawExp
+                        )
                     } catch (_: Exception) {
                     }
                 }
@@ -984,17 +991,18 @@ class SearchActivity : Activity() {
             net.signum() < 0 -> expColor
             else -> ui.accent
         }
-        top.addView(ui.label("净收支 ${netSign}¥${formatMoney(net.abs())}", 13, netColor, true))
+        val baseSym = CurrencyStore.symbol(CurrencyStore.getBaseCurrency(this))
+        top.addView(ui.label("净收支 ${netSign}${baseSym}${formatMoney(net.abs())}", 13, netColor, true))
         summaryCard.addView(top)
 
         ui.gap(summaryCard, 8)
 
         val totals = ui.row()
         totals.addView(
-            ui.label("收入 +¥${formatMoney(totalIncome)}", 13, incColor, false),
+            ui.label("收入 +${baseSym}${formatMoney(totalIncome)}", 13, incColor, false),
             LinearLayout.LayoutParams(0, -2, 1f)
         )
-        totals.addView(ui.label("支出 −¥${formatMoney(totalExpense)}", 13, expColor, false))
+        totals.addView(ui.label("支出 −${baseSym}${formatMoney(totalExpense)}", 13, expColor, false))
         summaryCard.addView(totals)
     }
 

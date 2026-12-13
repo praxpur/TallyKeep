@@ -196,7 +196,9 @@ open class LedgerWidgets : AppWidgetProvider() {
                         var income = BigDecimal.ZERO
                         var expense = BigDecimal.ZERO
                         var transfer = BigDecimal.ZERO
-                        ledger.readableDatabase.rawQuery(
+                        val rdb = ledger.readableDatabase
+                        val baseSym = CurrencyStore.symbol(CurrencyStore.getBaseCurrency(context))
+                        rdb.rawQuery(
                             "SELECT raw FROM bills WHERE transaction_time>=? AND transaction_time<?",
                             arrayOf(start.timeInMillis.toString(), end.timeInMillis.toString())
                         ).use { c ->
@@ -204,27 +206,32 @@ open class LedgerWidgets : AppWidgetProvider() {
                                 try {
                                     val bill = JSONObject(c.getString(0))
                                     if (!BookStore.billMatchesBook(bill, targetBookId)) continue
+                                    val billCurrency = bill.optString("currency", "").trim()
                                     if (includeTransfers && "transfer" == BillAccounting.direction(bill)) {
-                                        transfer = transfer.add(BillAccounting.amount(bill))
+                                        val rawTr = BillAccounting.amount(bill)
+                                        val convTr = if (rawTr.signum() != 0) (CurrencyStore.convertToBase(context, rdb, rawTr, billCurrency) ?: rawTr) else rawTr
+                                        transfer = transfer.add(convTr)
                                     }
-                                    income = income.add(BillAccounting.income(bill))
-                                    expense = expense.add(BillAccounting.expense(bill))
+                                    val rawInc = BillAccounting.income(bill)
+                                    val rawExp = BillAccounting.expense(bill)
+                                    income = income.add(if (rawInc.signum() != 0) (CurrencyStore.convertToBase(context, rdb, rawInc, billCurrency) ?: rawInc) else rawInc)
+                                    expense = expense.add(if (rawExp.signum() != 0) (CurrencyStore.convertToBase(context, rdb, rawExp, billCurrency) ?: rawExp) else rawExp)
                                 } catch (_: Exception) {
                                 }
                             }
                         }
                         views.setViewVisibility(R.id.widget_metrics, View.VISIBLE)
                         views.setViewVisibility(R.id.widget_body, View.GONE)
-                        views.setTextViewText(R.id.widget_income_value, "¥" + money(income))
-                        views.setTextViewText(R.id.widget_expense_value, "¥" + money(expense))
+                        views.setTextViewText(R.id.widget_income_value, baseSym + money(income))
+                        views.setTextViewText(R.id.widget_expense_value, baseSym + money(expense))
                         if (includeTransfers) {
                             views.setViewVisibility(R.id.widget_third_col, View.VISIBLE)
-                            views.setTextViewText(R.id.widget_third_value, "¥" + money(transfer))
+                            views.setTextViewText(R.id.widget_third_value, baseSym + money(transfer))
                         }
                         val sb = StringBuilder()
-                        sb.append("收入  ¥").append(money(income)).append("\n支出  ¥").append(money(expense))
+                        sb.append("收入  ").append(baseSym).append(money(income)).append("\n支出  ").append(baseSym).append(money(expense))
                         if (includeTransfers) {
-                            sb.append("\n转账  ¥").append(money(transfer))
+                            sb.append("\n转账  ").append(baseSym).append(money(transfer))
                         }
                         if (type == 0 && showBudgetProgress) {
                             val monthKey = String.format(
