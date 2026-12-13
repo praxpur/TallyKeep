@@ -301,7 +301,7 @@ internal object RecurringStore {
                     .put("isDuplicate", false)
                 var billBookId = if (task.bookId.trim().isEmpty()) BookStore.getActiveBookId(context) else task.bookId.trim()
                 if (BookStore.DEFAULT_BOOK_ID != billBookId && tableExists(db, "books")) {
-                    db.rawQuery("SELECT 1 FROM books WHERE id=?", arrayOf(billBookId)).use { bc ->
+                    db.rawQuery("SELECT 1 FROM books WHERE id=? AND is_deleted=0", arrayOf(billBookId)).use { bc ->
                         if (!bc.moveToFirst()) billBookId = BookStore.DEFAULT_BOOK_ID
                     }
                 }

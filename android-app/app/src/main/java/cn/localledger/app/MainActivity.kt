@@ -436,10 +436,18 @@ class MainActivity : Activity() {
 
     private fun queryBillCount(): Long {
         var count = 0L
+        val activeBookId = BookStore.getActiveBookId(this)
         val db = Ledger(this)
         try {
-            db.readableDatabase.rawQuery("SELECT count(*) FROM bills", null).use { c ->
-                if (c.moveToFirst()) count = c.getLong(0)
+            db.readableDatabase.rawQuery("SELECT raw FROM bills", null).use { c ->
+                while (c.moveToNext()) {
+                    try {
+                        if (BookStore.billMatchesBook(JSONObject(c.getString(0)), activeBookId)) {
+                            count++
+                        }
+                    } catch (_: JSONException) {
+                    }
+                }
             }
         } catch (_: Exception) {
         } finally {
@@ -1044,7 +1052,10 @@ class MainActivity : Activity() {
                 db.readableDatabase.rawQuery("SELECT raw FROM bills WHERE raw LIKE ?", arrayOf("%refundOf%")).use { c ->
                     while (c.moveToNext()) {
                         try {
-                            if (JSONObject(c.getString(0)).optString("refundOf", "").isNotEmpty()) {
+                            val obj = JSONObject(c.getString(0))
+                            if (BookStore.billMatchesBook(obj, activeBookId) &&
+                                obj.optString("refundOf", "").isNotEmpty()
+                            ) {
                                 hasLinkedRefund = true
                                 break
                             }

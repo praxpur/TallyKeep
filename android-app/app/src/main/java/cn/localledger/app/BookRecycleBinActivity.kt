@@ -362,7 +362,7 @@ class BookRecycleBinActivity : Activity() {
         if (selectedIds.isEmpty()) return
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("永久删除 ${selectedIds.size} 个账本？")
-            .setMessage("永久删除后账本无法恢复；账本内的账单仍保留在账本标识下，可继续在统计中查看。确定删除？")
+            .setMessage("永久删除后账本无法恢复；账本内的账单和应收应付记录将自动归入默认账本「日常账本」。确定删除？")
             .setNegativeButton("取消", null)
             .setPositiveButton("删除") { _, _ -> runDelete() }
             .create()

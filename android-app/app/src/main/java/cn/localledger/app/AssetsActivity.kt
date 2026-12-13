@@ -279,10 +279,18 @@ class AssetsActivity : Activity() {
 
     private fun queryBillCount(): Long {
         var count = 0L
+        val activeBookId = BookStore.getActiveBookId(this)
         val db = Ledger(this)
         try {
-            db.readableDatabase.rawQuery("SELECT count(*) FROM bills", null).use { c ->
-                if (c.moveToFirst()) count = c.getLong(0)
+            db.readableDatabase.rawQuery("SELECT raw FROM bills", null).use { c ->
+                while (c.moveToNext()) {
+                    try {
+                        if (BookStore.billMatchesBook(JSONObject(c.getString(0)), activeBookId)) {
+                            count++
+                        }
+                    } catch (_: Exception) {
+                    }
+                }
             }
         } finally {
             db.close()

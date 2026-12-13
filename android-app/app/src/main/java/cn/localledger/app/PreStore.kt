@@ -208,7 +208,11 @@ object PreStore {
             args.add(STATUS_PENDING)
         }
         if (!bookId.isNullOrEmpty()) {
-            sql.append(" AND (book_id=? OR book_id='')")
+            if (BookStore.DEFAULT_BOOK_ID == bookId) {
+                sql.append(" AND (book_id=? OR book_id='')")
+            } else {
+                sql.append(" AND book_id=?")
+            }
             args.add(bookId)
         }
         sql.append(" ORDER BY expected_at DESC, created_at DESC")
