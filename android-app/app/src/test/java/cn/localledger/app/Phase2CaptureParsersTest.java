@@ -47,7 +47,7 @@ public class Phase2CaptureParsersTest {
     }
 
     @Override
-    String extractText(AccessibilityNodeInfo root, boolean visibleOnly) {
+    public String extractText(AccessibilityNodeInfo root, boolean visibleOnly) {
       extractTextCount++;
       return super.extractText(root, visibleOnly);
     }
