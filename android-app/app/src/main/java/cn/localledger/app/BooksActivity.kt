@@ -2,6 +2,7 @@ package cn.localledger.app
 
 import android.app.Activity
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -491,11 +492,17 @@ class BooksActivity : Activity() {
             .setTitle(if (isCreate) "新建账本" else "编辑账本")
             .setView(dialogScroll)
             .setNegativeButton("取消", null)
-            .setPositiveButton(if (isCreate) "创建" else "保存") { _, _ ->
+            .setPositiveButton(if (isCreate) "创建" else "保存", null)
+        if (!isCreate && !editing!!.isDefault && canTrash) {
+            builder.setNeutralButton("移入回收站") { _, _ -> confirmMoveToTrash(editing) }
+        }
+        val dialog = builder.create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val name = nameInput.text?.toString()?.trim() ?: ""
                 if (name.isEmpty()) {
                     sUi.notice("请输入账本名称。")
-                    return@setPositiveButton
+                    return@setOnClickListener
                 }
                 val currency = CURRENCIES[currencySpinner.selectedItemPosition]
                 val note = noteInput.text?.toString()?.trim() ?: ""
@@ -511,6 +518,7 @@ class BooksActivity : Activity() {
                         BookStore.update(db, editing!!.id, name, selectedColor, currency, note)
                         Toast.makeText(this, "已保存账本设置", Toast.LENGTH_SHORT).show()
                     }
+                    dialog.dismiss()
                     reload()
                 } catch (e: Exception) {
                     sUi.notice("操作失败：${e.message}")
@@ -518,10 +526,8 @@ class BooksActivity : Activity() {
                     ledger.close()
                 }
             }
-        if (!isCreate && !editing!!.isDefault && canTrash) {
-            builder.setNeutralButton("移入回收站") { _, _ -> confirmMoveToTrash(editing) }
         }
-        builder.show()
+        dialog.show()
     }
 
     private fun showTrashDialog() {

@@ -2,6 +2,7 @@ package cn.localledger.app
 
 import android.app.Activity
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -298,29 +299,34 @@ class TagsActivity : Activity() {
             .setTitle(if (existing == null) "新增标签" else "编辑标签")
             .setView(form)
             .setNegativeButton("取消", null)
-            .setPositiveButton("保存") { _, _ ->
+            .setPositiveButton("保存", null)
+
+        if (existing != null) {
+            builder.setNeutralButton("删除") { _, _ -> confirmDeleteTag(existing) }
+        }
+        val dialog = builder.create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val g = groupInput.text.toString().trim()
                 val n = nameInput.text.toString().trim()
                 if (n.isEmpty()) {
                     Toast.makeText(this, "请输入标签名称", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                    return@setOnClickListener
                 }
                 val ledger = Ledger(this)
                 try {
                     TagStore.save(ledger.writableDatabase, existing?.id, g, n, chosenColor[0])
                     selectedGroup = TagStore.normalizeGroup(g)
+                    dialog.dismiss()
+                    render()
                 } catch (e: Exception) {
-                    Toast.makeText(this, e.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, e.message ?: "保存失败", Toast.LENGTH_SHORT).show()
                 } finally {
                     ledger.close()
                 }
-                render()
             }
-
-        if (existing != null) {
-            builder.setNeutralButton("删除") { _, _ -> confirmDeleteTag(existing) }
         }
-        builder.show()
+        dialog.show()
     }
 
     private fun updateSwatches(swatches: List<View>, activeHex: String) {

@@ -2,6 +2,7 @@ package cn.localledger.app
 
 import android.app.Activity
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -318,7 +319,17 @@ class CurrenciesActivity : Activity() {
             .setTitle("编辑币种 · ${currency.code}")
             .setView(form)
             .setNegativeButton("取消", null)
-            .setPositiveButton("保存") { _, _ ->
+            .setPositiveButton("保存", null)
+
+        if (!isBase) {
+            builder.setNeutralButton("删除") { _, _ ->
+                CurrencyStore.deleteCurrency(this, currentLedger.writableDatabase, currency.code)
+                render()
+            }
+        }
+        val dialog = builder.create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val name = nameInput.text.toString().trim()
                 val symbol = symbolInput.text.toString().trim()
                 val rateStr = rateInput.text.toString().trim()
@@ -328,19 +339,14 @@ class CurrenciesActivity : Activity() {
                     CurrencyStore.saveCurrency(
                         currentLedger.writableDatabase, currency.code, name, symbol, rate, enabled
                     )
+                    dialog.dismiss()
                     render()
                 } catch (e: IllegalArgumentException) {
                     settingsUi.notice(e.message)
                 }
             }
-
-        if (!isBase) {
-            builder.setNeutralButton("删除") { _, _ ->
-                CurrencyStore.deleteCurrency(this, currentLedger.writableDatabase, currency.code)
-                render()
-            }
         }
-        builder.show()
+        dialog.show()
     }
 
     private fun showAddCurrencyDialog() {
@@ -396,30 +402,35 @@ class CurrenciesActivity : Activity() {
         switchRow.addView(enableSwitch)
         form.addView(switchRow)
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("添加币种")
             .setView(form)
             .setNegativeButton("取消", null)
-            .setPositiveButton("保存") { _, _ ->
+            .setPositiveButton("保存", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val code = CurrencyStore.normalizeCode(codeInput.text.toString())
                 val name = nameInput.text.toString().trim()
                 val symbol = symbolInput.text.toString().trim()
                 val rateStr = rateInput.text.toString().trim()
                 if (!code.matches(Regex("[A-Z]{2,6}"))) {
                     settingsUi.notice("币种代码须为 2~6 位英文字母")
-                    return@setPositiveButton
+                    return@setOnClickListener
                 }
                 try {
                     val rate = parsePositiveRate(rateStr)
                     CurrencyStore.saveCurrency(
                         currentLedger.writableDatabase, code, name, symbol, rate, enableSwitch.isChecked
                     )
+                    dialog.dismiss()
                     render()
                 } catch (e: IllegalArgumentException) {
                     settingsUi.notice(e.message)
                 }
             }
-            .show()
+        }
+        dialog.show()
     }
 
     private fun primaryContainer(): Int = Color.parseColor(if (ui?.dark == true) "#184974" else "#D1E4FF")

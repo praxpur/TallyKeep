@@ -4,6 +4,7 @@ package cn.localledger.app
 
 import android.app.Activity
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -535,23 +536,28 @@ class ImportManageActivity : Activity() {
         }
         form.addView(spinner)
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(if (presetMethod == null) "添加账户映射" else "编辑账户映射")
             .setView(form)
             .setNegativeButton("取消", null)
-            .setPositiveButton("保存") { _, _ ->
+            .setPositiveButton("保存", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val raw = input.text.toString().trim()
                 if (raw.isEmpty()) {
                     sUi.notice("请输入第三方支付方式名称")
-                    return@setPositiveButton
+                    return@setOnClickListener
                 }
                 val chosen = spinner.selectedItem as? AccountOption
                 if (chosen != null) {
                     BillImportMapper.setAccountMapping(this, raw, chosen.id)
+                    dialog.dismiss()
                     renderContent(0)
                 }
             }
-            .show()
+        }
+        dialog.show()
     }
 
     private fun showCategoryMappingOptions(rawCat: String, currentCatId: String) {
@@ -605,23 +611,28 @@ class ImportManageActivity : Activity() {
         }
         form.addView(spinner)
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(if (presetRawCat == null) "添加分类映射" else "编辑分类映射")
             .setView(form)
             .setNegativeButton("取消", null)
-            .setPositiveButton("保存") { _, _ ->
+            .setPositiveButton("保存", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val raw = input.text.toString().trim()
                 if (raw.isEmpty()) {
                     sUi.notice("请输入第三方分类名称")
-                    return@setPositiveButton
+                    return@setOnClickListener
                 }
                 val pos = spinner.selectedItemPosition
                 if (pos >= 0 && pos < categories.size) {
                     BillImportMapper.setCategoryMapping(this, raw, categories[pos].id)
+                    dialog.dismiss()
                     renderContent(0)
                 }
             }
-            .show()
+        }
+        dialog.show()
     }
 
     private fun loadAccounts(): List<AccountOption> {

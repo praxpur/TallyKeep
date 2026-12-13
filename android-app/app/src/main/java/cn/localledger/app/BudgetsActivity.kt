@@ -50,6 +50,7 @@ class BudgetsActivity : Activity() {
     private var activeBudgetId: String? = null
     private var editingBudget: BudgetStore.Budget? = null
     private var transferFromBudget: BudgetStore.Budget? = null
+    private var pausedSinceCreate = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppearanceSettings.apply(this)
@@ -86,10 +87,20 @@ class BudgetsActivity : Activity() {
         renderCurrentScreen()
     }
 
+    override fun onPause() {
+        pausedSinceCreate = true
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
         if (AppearanceSettings.refreshIfChanged(this)) return
-        if (ui != null) renderCurrentScreen()
+        if (pausedSinceCreate) {
+            pausedSinceCreate = false
+            if (ui != null && (currentScreen == Screen.LIST || currentScreen == Screen.DETAIL)) {
+                renderCurrentScreen()
+            }
+        }
     }
 
     override fun onBackPressed() {

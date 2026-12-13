@@ -101,7 +101,7 @@ class AppLock private constructor(application: Application) : Application.Activi
 
     override fun onActivityStopped(activity: Activity) {
         started = max(0, started - 1)
-        if (started == 0 && isEnabled(activity)) {
+        if (started == 0 && !activity.isChangingConfigurations && isEnabled(activity)) {
             locked = true
             pendingUnlockActions.clear()
         }
