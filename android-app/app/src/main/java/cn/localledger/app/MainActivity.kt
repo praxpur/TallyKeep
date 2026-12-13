@@ -10,6 +10,7 @@ import android.database.SQLException
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -32,6 +33,7 @@ import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
@@ -517,7 +519,10 @@ class MainActivity : Activity() {
         window.statusBarColor = background
         window.navigationBarColor = background
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        window.decorView.systemUiVisibility = if (dark) 0 else (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
 
         val drawerLayout = DrawerLayout(this)
         drawer = drawerLayout
@@ -627,7 +632,7 @@ class MainActivity : Activity() {
         dScroll.clipToPadding = false
         val dBody = col()
         drillBody = dBody
-        pad(dBody, 20, 18, 20, 24)
+        pad(dBody, 16, 4, 16, 24)
         dScroll.addView(dBody)
         overlay.addView(dScroll, FrameLayout.LayoutParams(-1, -1))
         stage.addView(overlay, FrameLayout.LayoutParams(-1, -1))
@@ -974,27 +979,6 @@ class MainActivity : Activity() {
             renderTab(targetTab, 0)
         }
         syncBackCallback()
-    }
-
-    private fun header(title: String, subtitle: String) {
-        val targetBody = body ?: return
-        if (page == 0 || page == 4) {
-            val topRow = row()
-            topRow.addView(menuButton(), LinearLayout.LayoutParams(dp(44f), dp(44f)))
-            gapHorizontal(topRow, 12)
-            val titles = col()
-            titles.addView(label(title, 26, text, true))
-            gap(titles, 2)
-            titles.addView(label(subtitle, 13, muted, false))
-            topRow.addView(titles, LinearLayout.LayoutParams(0, -2, 1f))
-            targetBody.addView(topRow)
-            gap(targetBody, 18)
-        } else {
-            targetBody.addView(label(title, 28, text, true))
-            gap(targetBody, 3)
-            targetBody.addView(label(subtitle, 13, muted, false))
-            gap(targetBody, 18)
-        }
     }
 
     private fun showBills() {
@@ -2009,17 +1993,35 @@ class MainActivity : Activity() {
         end.add(if (drillDay > 0) Calendar.DAY_OF_MONTH else Calendar.MONTH, 1)
         val period = SimpleDateFormat(if (drillDay > 0) "yyyy年 M月 d日" else "yyyy年 M月", Locale.CHINA).format(start.time)
         val title = if (drillDay > 0) "$period 账单" else "${drillCategory}账单"
-        val back = row()
-        val b = label(if (drillReturnPage == 0) "‹  返回账单" else "‹  返回统计", 15, accent, true)
-        pad(b, 0, 0, 20, 8)
-        b.setOnClickListener { dismissDrillPage() }
-        back.addView(b)
-        targetBody.addView(back)
-        header(
-            title,
+        val toolbar = row()
+        toolbar.minimumHeight = dp(56f)
+        val backBtn = ImageButton(this).apply {
+            setImageResource(R.drawable.setting_ref_ic_action_back)
+            imageTintList = ColorStateList.valueOf(text)
+            val ripple = (accent and 0x00ffffff) or 0x26000000
+            background = RippleDrawable(ColorStateList.valueOf(ripple), null, shape(Color.WHITE, 28))
+            contentDescription = if (drillReturnPage == 0) "返回账单" else "返回统计"
+            setOnClickListener { dismissDrillPage() }
+        }
+        toolbar.addView(backBtn, LinearLayout.LayoutParams(dp(56f), dp(56f)))
+        val titleView = label(title, 18, text, false).apply {
+            isSingleLine = true
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        pad(titleView, 4, 0, 12, 0)
+        toolbar.addView(titleView, LinearLayout.LayoutParams(0, dp(56f), 1f))
+        targetBody.addView(toolbar)
+        val sub = label(
             period + " · " + (if ("all" == drillDirection) "收支" else if ("income" == drillDirection) "收入" else "支出") +
-                (if (drillSkipDuplicate) " · 不含疑似重复" else " · 含疑似重复")
+                (if (drillSkipDuplicate) " · 不含疑似重复" else " · 含疑似重复"),
+            13,
+            muted,
+            false
         )
+        pad(sub, 4, 4, 4, 0)
+        targetBody.addView(sub)
+        gap(targetBody, 12)
         val activeBookId = BookStore.getActiveBookId(this)
         val entries = ArrayList<JSONObject>()
         val categories: Map<String, CategoryStore.Category>

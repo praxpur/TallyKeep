@@ -205,6 +205,10 @@ class RefundBrowser(
                 window.setBackgroundDrawableResource(android.R.color.transparent)
                 window.setLayout(-1, -1)
                 @Suppress("DEPRECATION")
+                window.statusBarColor = background
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = background
+                @Suppress("DEPRECATION")
                 window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
                 val bars = WindowInsetsControllerCompat(window, window.decorView)
                 val light =

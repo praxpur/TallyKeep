@@ -328,4 +328,9 @@ class PreSettleActivity : Activity() {
         setResult(RESULT_OK)
         finish()
     }
+
+    override fun onResume() {
+        super.onResume()
+        if (AppearanceSettings.refreshIfChanged(this)) return
+    }
 }

@@ -1019,11 +1019,12 @@ class BatchBillsActivity : Activity() {
             .setMessage("删除后可在设置中的账单回收站恢复。有关联退款、关联账单或分期的账单会被跳过。")
             .setNegativeButton("取消", null)
             .setPositiveButton("删除") { _, _ -> applyBatchDelete() }
-            .show()
+            .create()
         dialog.setOnShowListener {
             dialog.getButton(DialogInterface.BUTTON_POSITIVE)?.setTextColor(BudgetUiKit.errorColor(ui))
             dialog.getButton(DialogInterface.BUTTON_NEGATIVE)?.setTextColor(ui.muted)
         }
+        dialog.show()
     }
 
     private fun applyBatchDelete() {

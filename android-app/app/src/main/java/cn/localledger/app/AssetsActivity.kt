@@ -7,10 +7,13 @@ import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.database.sqlite.SQLiteDatabase
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
 import android.text.InputType
 import android.text.TextUtils
@@ -26,6 +29,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.view.GravityCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import com.airbnb.lottie.LottieAnimationView
 import com.airbnb.lottie.LottieDrawable
@@ -125,10 +129,9 @@ class AssetsActivity : Activity() {
         amountRed = if (dark) 0xffffb4ab.toInt() else 0xffba1a1a.toInt()
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        window.decorView.systemUiVisibility = if (dark) {
-            0
-        } else {
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
         }
     }
 
@@ -490,7 +493,13 @@ class AssetsActivity : Activity() {
     private fun iconButton(resource: Int, description: String, click: () -> Unit): View {
         val view = ImageView(this)
         view.setImageResource(resource)
-        view.setColorFilter(muted)
+        view.setColorFilter(ink)
+        val ripple = (accent and 0x00ffffff) or 0x26000000
+        val mask = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(28).toFloat()
+        }
+        view.background = RippleDrawable(ColorStateList.valueOf(ripple), null, mask)
         view.setPadding(dp(14), dp(14), dp(14), dp(14))
         view.contentDescription = description
         view.setOnClickListener { click() }
@@ -639,7 +648,6 @@ class AssetsActivity : Activity() {
         toolbar.gravity = Gravity.CENTER_VERTICAL
         toolbar.addView(iconButton(R.drawable.account_ref_back, "返回账户") { returnFromRootSubpage() }, LinearLayout.LayoutParams(dp(56), dp(56)))
         val title = text("预算与周期", 18, ink)
-        title.setTypeface(null, Typeface.BOLD)
         title.gravity = Gravity.CENTER_VERTICAL
         toolbar.addView(title, LinearLayout.LayoutParams(0, dp(56), 1f))
         subpageContainer.addView(toolbar)
@@ -840,7 +848,6 @@ class AssetsActivity : Activity() {
         toolbar.gravity = Gravity.CENTER_VERTICAL
         toolbar.addView(iconButton(R.drawable.account_ref_back, "返回") { leaveAccountDetail() }, LinearLayout.LayoutParams(dp(56), dp(56)))
         val title = text(item[1], 18, ink)
-        title.setTypeface(null, Typeface.BOLD)
         title.isSingleLine = true
         title.ellipsize = TextUtils.TruncateAt.END
         title.gravity = Gravity.CENTER_VERTICAL
@@ -1354,7 +1361,6 @@ class AssetsActivity : Activity() {
         toolbar.gravity = Gravity.CENTER_VERTICAL
         toolbar.addView(iconButton(R.drawable.account_ref_back, "返回账户") { returnFromRootSubpage() }, LinearLayout.LayoutParams(dp(56), dp(56)))
         val title = text("资产报表", 18, ink)
-        title.setTypeface(null, Typeface.BOLD)
         title.gravity = Gravity.CENTER_VERTICAL
         toolbar.addView(title, LinearLayout.LayoutParams(0, dp(56), 1f))
         subpageContainer.addView(toolbar)

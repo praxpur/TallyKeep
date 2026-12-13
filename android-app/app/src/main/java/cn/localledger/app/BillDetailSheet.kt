@@ -589,7 +589,7 @@ internal object BillDetailSheet {
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            ui.pad(footer, 16, 10, 16, 14 + bars.bottom)
+            footer.setPadding(ui.dp(16f), ui.dp(10f), ui.dp(16f), ui.dp(14f) + bars.bottom)
             val adjustedHeight = min(screenHeight - ui.dp(32f), baseSheetHeight + bars.bottom)
             val lp = root.layoutParams
             if (lp != null && lp.height != adjustedHeight) {
