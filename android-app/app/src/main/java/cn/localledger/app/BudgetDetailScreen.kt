@@ -530,13 +530,44 @@ object BudgetDetailScreen {
             row.addView(ui.label(BudgetUiKit.signedDeltaYuan(signed), 14, amtColor, true))
 
             row.setOnClickListener {
-                EditBillDialog.show(activity, bill) { listener.onRefreshRequested() }
+                BillDetailSheet.show(
+                    activity,
+                    bill,
+                    { confirmBillDeletion(activity, bill) { listener.onRefreshRequested() } },
+                    { listener.onRefreshRequested() }
+                )
             }
 
             stack.addView(row)
             if (i < bills.size - 1) ui.gap(stack, 2)
         }
         return stack
+    }
+
+    private fun confirmBillDeletion(activity: Activity, bill: JSONObject, onDeleted: () -> Unit) {
+        val id = bill.optString("billId")
+        MaterialAlertDialogBuilder(activity)
+            .setTitle("删除这笔账单？")
+            .setMessage("删除后可在设置中的账单回收站恢复。" + AccountPosting.removalMessage(bill))
+            .setNegativeButton("取消", null)
+            .setPositiveButton("删除") { _, _ ->
+                try {
+                    val deleted = BillRecycleBin.moveToTrash(activity, id, bill)
+                    if (deleted) {
+                        Toast.makeText(activity, "账单已删除", Toast.LENGTH_SHORT).show()
+                        onDeleted()
+                    } else {
+                        Toast.makeText(
+                            activity,
+                            "账单不存在，或有关联退款及账单；请先处理退款或解除关联。",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                } catch (_: Exception) {
+                    Toast.makeText(activity, "删除失败，请重试。", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
     }
 
     private fun showBreakdownDialog(

@@ -462,6 +462,7 @@ class ImportManageActivity : Activity() {
             val workerLedger = Ledger(appContext)
             try {
                 val res = BillImportMapper.importParsed(appContext, workerLedger, target)
+                if (res.imported > 0) LedgerWidgets.refreshAllAsync(appContext)
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     busy = false

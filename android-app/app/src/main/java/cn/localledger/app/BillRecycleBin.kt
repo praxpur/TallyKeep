@@ -112,6 +112,7 @@ object BillRecycleBin {
             }
             AccountBalanceAlert.changedAfterCommit(context, db, accountChanges)
             CreditDueReminders.requestCheck(context)
+            LedgerWidgets.refreshAllAsync(context)
             return true
         } finally {
             ledger.close()
@@ -359,6 +360,7 @@ object BillRecycleBin {
             }
             AccountBalanceAlert.changedAfterCommit(context, db, accountChanges)
             CreditDueReminders.requestCheck(context)
+            if (restored > 0) LedgerWidgets.refreshAllAsync(context)
             return restored
         } finally {
             ledger.close()

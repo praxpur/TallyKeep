@@ -382,6 +382,7 @@ class BackupExportActivity : Activity() {
             IMPORT -> {
                 try {
                     val counts = LocalBackupFiles.importLedger(this, uri)
+                    LedgerWidgets.refreshAllAsync(this)
                     show()
                     notice(
                         "导入完成：新增 ${counts[0]} 条，跳过重复或账户冲突记录 ${counts[1]} 条。已有账户的新关联记录不会自动合并，请对照原数据核验。"

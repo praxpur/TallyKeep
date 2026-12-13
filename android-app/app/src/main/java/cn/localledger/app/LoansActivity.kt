@@ -424,6 +424,7 @@ class LoansActivity : Activity() {
                         ledger.close()
                     }
                     dialog.dismiss()
+                    LedgerWidgets.refreshAllAsync(this)
                     refresh()
                     Toast.makeText(this, "已保存借贷记录", Toast.LENGTH_SHORT).show()
                 } catch (ex: Exception) {
@@ -621,6 +622,7 @@ class LoansActivity : Activity() {
                         ledger.close()
                     }
                     dialog.dismiss()
+                    LedgerWidgets.refreshAllAsync(this)
                     refresh()
                     Toast.makeText(this, "已记录$actionLabel", Toast.LENGTH_SHORT).show()
                 } catch (ex: Exception) {
@@ -675,6 +677,7 @@ class LoansActivity : Activity() {
                         ledger.close()
                     }
                     refresh()
+                    LedgerWidgets.refreshAllAsync(this)
                     Toast.makeText(
                         this,
                         if (deleted) "已删除" else "借贷记录已不存在",

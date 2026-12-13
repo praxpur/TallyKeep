@@ -316,6 +316,7 @@ class AccountRecycleBinActivity : Activity() {
             }
         }
         selectedIds.clear()
+        if (restored > 0) LedgerWidgets.refreshAllAsync(this)
         loadData()
         updateSelectionSummary()
         val message = if (failed == 0) {
@@ -356,6 +357,7 @@ class AccountRecycleBinActivity : Activity() {
             }
         }
         selectedIds.clear()
+        if (deleted > 0) LedgerWidgets.refreshAllAsync(this)
         loadData()
         updateSelectionSummary()
         val message = if (failed == 0) {

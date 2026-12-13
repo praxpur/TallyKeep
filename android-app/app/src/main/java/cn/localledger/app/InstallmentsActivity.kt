@@ -341,9 +341,10 @@ class InstallmentsActivity : Activity() {
             dialog.getButton(-1).setOnClickListener {
                 try {
                     val n = name.text.toString().trim()
-                    val total = BigDecimal(amount.text.toString().trim())
-                    val periods = count.text.toString().trim().toInt()
-                    if (n.isEmpty() || total.signum() <= 0 || total.scale() > 2 || periods < 1 || periods > 120) {
+                    val total = MoneyValues.parse(amount.text.toString().trim(), false)
+                    val periods = count.text.toString().trim().toIntOrNull()
+                        ?: throw IllegalArgumentException("请输入有效的正整数期数")
+                    if (n.isEmpty() || total.signum() <= 0 || periods < 1 || periods > 120) {
                         throw IllegalArgumentException("请填写名称、有效金额和 1–120 期")
                     }
                     val cents = total.movePointRight(2).toBigIntegerExact()

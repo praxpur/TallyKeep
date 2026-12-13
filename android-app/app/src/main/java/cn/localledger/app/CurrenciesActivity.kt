@@ -224,6 +224,7 @@ class CurrenciesActivity : Activity() {
                         c.rateToBase,
                         isChecked
                     )
+                    LedgerWidgets.refreshAllAsync(this@CurrenciesActivity)
                     render()
                 }
             }
@@ -260,6 +261,7 @@ class CurrenciesActivity : Activity() {
                 if (currentBase == target.code) return@setPositiveButton
                 try {
                     CurrencyStore.switchBaseCurrency(this, currentLedger.writableDatabase, target.code)
+                    LedgerWidgets.refreshAllAsync(this)
                     Toast.makeText(this, "已切换本位币为 ${target.name} ${target.code}", Toast.LENGTH_SHORT).show()
                     render()
                 } catch (e: IllegalArgumentException) {
@@ -324,6 +326,7 @@ class CurrenciesActivity : Activity() {
         if (!isBase) {
             builder.setNeutralButton("删除") { _, _ ->
                 CurrencyStore.deleteCurrency(this, currentLedger.writableDatabase, currency.code)
+                LedgerWidgets.refreshAllAsync(this)
                 render()
             }
         }
@@ -339,6 +342,7 @@ class CurrenciesActivity : Activity() {
                     CurrencyStore.saveCurrency(
                         currentLedger.writableDatabase, currency.code, name, symbol, rate, enabled
                     )
+                    LedgerWidgets.refreshAllAsync(this)
                     dialog.dismiss()
                     render()
                 } catch (e: IllegalArgumentException) {
@@ -423,6 +427,7 @@ class CurrenciesActivity : Activity() {
                     CurrencyStore.saveCurrency(
                         currentLedger.writableDatabase, code, name, symbol, rate, enableSwitch.isChecked
                     )
+                    LedgerWidgets.refreshAllAsync(this)
                     dialog.dismiss()
                     render()
                 } catch (e: IllegalArgumentException) {

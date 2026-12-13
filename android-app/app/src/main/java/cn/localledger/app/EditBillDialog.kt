@@ -575,11 +575,9 @@ object EditBillDialog {
             d.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 try {
                     val b = JSONObject(original.toString())
-                    val n = BigDecimal(amount.text.toString().trim())
-                    if (n.signum() < 0 || n.scale() > 2 ||
-                        (original.optString("refundOf", "").isNotEmpty() && n.signum() == 0)
-                    ) {
-                        throw IllegalArgumentException("金额须为非负数且最多两位小数；退款金额须大于零")
+                    val n = MoneyValues.parse(amount.text.toString().trim(), false)
+                    if (original.optString("refundOf", "").isNotEmpty() && n.signum() == 0) {
+                        throw IllegalArgumentException("退款金额须大于零")
                     }
                     val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA).apply {
                         isLenient = false
@@ -649,7 +647,7 @@ object EditBillDialog {
                     }
                     persist(a, b, original, d, refreshed)
                 } catch (e: Exception) {
-                    Toast.makeText(a, "保存失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(a, "保存失败：${e.message ?: "请检查输入内容"}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -672,6 +670,7 @@ object EditBillDialog {
         } finally {
             db.close()
         }
+        LedgerWidgets.refreshAllAsync(a)
         dialog.dismiss()
         try {
             refreshed?.run()

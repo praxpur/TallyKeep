@@ -136,9 +136,9 @@ internal object TransferDetails {
                     if (fromPos < 0 || toPos < 0 || fromPos == toPos) {
                         throw IllegalArgumentException("请选择两个不同账户")
                     }
-                    val n = BigDecimal(amount.text.toString().trim())
-                    if (n.signum() <= 0 || n.scale() > 2) {
-                        throw IllegalArgumentException("金额须大于零且最多两位小数")
+                    val n = MoneyValues.parse(amount.text.toString().trim(), false)
+                    if (n.signum() <= 0) {
+                        throw IllegalArgumentException("金额须大于零")
                     }
                     val time = whenInput.text.toString().trim()
                     val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA).apply { isLenient = false }
@@ -172,9 +172,10 @@ internal object TransferDetails {
                                     writeLedger.close()
                                 }
                             } catch (ex: Exception) {
-                                Toast.makeText(a, "保存失败：${ex.message}", Toast.LENGTH_LONG).show()
+                                Toast.makeText(a, "保存失败：${ex.message ?: "请检查输入内容"}", Toast.LENGTH_LONG).show()
                                 return@setPositiveButton
                             }
+                            LedgerWidgets.refreshAllAsync(a)
                             editor.dismiss()
                             try {
                                 changed.run()

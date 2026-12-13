@@ -267,6 +267,7 @@ class BooksActivity : Activity() {
         card.setOnClickListener {
             if (!isActive) {
                 BookStore.setActiveBookId(this, book.id)
+                LedgerWidgets.refreshAllAsync(this)
                 Toast.makeText(this, "已切换到「${book.name}」", Toast.LENGTH_SHORT).show()
                 reload()
             } else {
@@ -289,6 +290,7 @@ class BooksActivity : Activity() {
             labels.add("设为当前账本")
             actions.add(Runnable {
                 BookStore.setActiveBookId(this, book.id)
+                LedgerWidgets.refreshAllAsync(this)
                 Toast.makeText(this, "已切换到「${book.name}」", Toast.LENGTH_SHORT).show()
                 reload()
             })
@@ -331,6 +333,7 @@ class BooksActivity : Activity() {
                     if (book.id == BookStore.getActiveBookId(this)) {
                         BookStore.setActiveBookId(this, BookStore.DEFAULT_BOOK_ID)
                     }
+                    LedgerWidgets.refreshAllAsync(this)
                     Toast.makeText(this, "已移入回收站", Toast.LENGTH_SHORT).show()
                     reload()
                 } else {
@@ -519,6 +522,7 @@ class BooksActivity : Activity() {
                         Toast.makeText(this, "已保存账本设置", Toast.LENGTH_SHORT).show()
                     }
                     dialog.dismiss()
+                    LedgerWidgets.refreshAllAsync(this)
                     reload()
                 } catch (e: Exception) {
                     sUi.notice("操作失败：${e.message}")
@@ -586,6 +590,7 @@ class BooksActivity : Activity() {
                             l.close()
                         }
                         Toast.makeText(this, "已恢复「${chosen.name}」", Toast.LENGTH_SHORT).show()
+                        LedgerWidgets.refreshAllAsync(this)
                         reload()
                     }
                     .setNeutralButton("永久删除") { _, _ ->
@@ -602,6 +607,7 @@ class BooksActivity : Activity() {
                                     l.close()
                                 }
                                 if (ok) {
+                                    LedgerWidgets.refreshAllAsync(this)
                                     Toast.makeText(this, "已永久删除", Toast.LENGTH_SHORT).show()
                                     reload()
                                 } else {

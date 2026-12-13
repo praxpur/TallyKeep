@@ -154,11 +154,13 @@ class BudgetsActivity : Activity() {
                                 ledger.close()
                             }
                             currentScreen = Screen.DETAIL
+                            LedgerWidgets.refreshAllAsync(this@BudgetsActivity)
                             renderCurrentScreen()
                         }
 
                         override fun onDeleted() {
                             currentScreen = Screen.LIST
+                            LedgerWidgets.refreshAllAsync(this@BudgetsActivity)
                             renderCurrentScreen()
                         }
 
@@ -180,6 +182,7 @@ class BudgetsActivity : Activity() {
                         override fun onSaved(budgetId: String) {
                             activeBudgetId = budgetId
                             currentScreen = Screen.DETAIL
+                            LedgerWidgets.refreshAllAsync(this@BudgetsActivity)
                             renderCurrentScreen()
                         }
 
@@ -187,6 +190,7 @@ class BudgetsActivity : Activity() {
                             activeBudgetId = null
                             editingBudget = null
                             currentScreen = Screen.LIST
+                            LedgerWidgets.refreshAllAsync(this@BudgetsActivity)
                             renderCurrentScreen()
                         }
 
@@ -205,6 +209,7 @@ class BudgetsActivity : Activity() {
                     object : BudgetTransferScreen.Listener {
                         override fun onTransferred() {
                             currentScreen = if (activeBudgetId != null) Screen.DETAIL else Screen.LIST
+                            LedgerWidgets.refreshAllAsync(this@BudgetsActivity)
                             renderCurrentScreen()
                         }
 
@@ -559,6 +564,7 @@ class BudgetsActivity : Activity() {
                 selectedKind = BudgetStore.KIND_EXPENSES
                 activeBudgetId = newId
                 currentScreen = Screen.DETAIL
+                LedgerWidgets.refreshAllAsync(this)
                 renderCurrentScreen()
             } catch (e: Exception) {
                 Toast.makeText(this, "迁移失败：${e.message}", Toast.LENGTH_LONG).show()

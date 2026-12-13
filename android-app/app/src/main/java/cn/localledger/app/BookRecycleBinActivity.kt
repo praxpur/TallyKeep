@@ -348,6 +348,7 @@ class BookRecycleBinActivity : Activity() {
             ledger.close()
         }
         selectedIds.clear()
+        if (restored > 0) LedgerWidgets.refreshAllAsync(this)
         loadData()
         updateSelectionSummary()
         val message = if (failed == 0) {
@@ -394,6 +395,7 @@ class BookRecycleBinActivity : Activity() {
             ledger.close()
         }
         selectedIds.clear()
+        if (deleted > 0) LedgerWidgets.refreshAllAsync(this)
         loadData()
         updateSelectionSummary()
         val message = if (failed == 0) {

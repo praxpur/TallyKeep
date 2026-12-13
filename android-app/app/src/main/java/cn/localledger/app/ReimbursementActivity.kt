@@ -576,6 +576,7 @@ class ReimbursementActivity : Activity() {
                         writeLedger.close()
                     }
                     selectedIds.clear()
+                    LedgerWidgets.refreshAllAsync(this)
                     dialog.dismiss()
                     Toast.makeText(this, "报销入账成功", Toast.LENGTH_SHORT).show()
                     render()
@@ -601,6 +602,7 @@ class ReimbursementActivity : Activity() {
                 try {
                     ReimbursementStore.markPending(ledger.writableDatabase, bill.billId, false)
                     selectedIds.remove(bill.billId)
+                    LedgerWidgets.refreshAllAsync(this)
                     render()
                 } catch (e: Exception) {
                     Toast.makeText(this, "操作失败：${e.message}", Toast.LENGTH_LONG).show()
@@ -688,6 +690,7 @@ class ReimbursementActivity : Activity() {
                     writeLedger.close()
                 }
                 if (count > 0) {
+                    LedgerWidgets.refreshAllAsync(this)
                     Toast.makeText(this, "已标记 $count 笔为待报销", Toast.LENGTH_SHORT).show()
                     activeTab = 0
                     render()

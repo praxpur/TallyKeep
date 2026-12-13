@@ -1179,7 +1179,7 @@ class AssetsActivity : Activity() {
             .setPositiveButton("移入") { _, _ ->
                 try {
                     if (!BillRecycleBin.moveToTrash(this, bill.optString("billId"), bill)) {
-                        Toast.makeText(this, "转账不存在或有关联记录，请先核对", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "账单不存在，或有关联退款及账单；请先处理退款或解除关联。", Toast.LENGTH_LONG).show()
                         return@setPositiveButton
                     }
                     showAccountDetail(accountId)
@@ -1227,6 +1227,7 @@ class AssetsActivity : Activity() {
                         .setPositiveButton("移入") { _, _ ->
                             try {
                                 AccountRecycleBin.moveToTrash(this, id)
+                                LedgerWidgets.refreshAllAsync(this)
                                 leaveAccountDetail()
                             } catch (e: Exception) {
                                 Toast.makeText(this, "操作失败：${e.message}", Toast.LENGTH_LONG).show()
@@ -1265,8 +1266,7 @@ class AssetsActivity : Activity() {
             dialog.getButton(-1).setOnClickListener {
                 try {
                     val before = BigDecimal(item[5])
-                    val after = BigDecimal(target.text.toString().trim())
-                    if (after.scale() > 2) throw IllegalArgumentException("余额最多两位小数")
+                    val after = MoneyValues.parse(target.text.toString().trim(), true)
                     val difference = after.subtract(before)
                     MaterialAlertDialogBuilder(this)
                         .setTitle("确认更新余额？")
@@ -1537,10 +1537,7 @@ class AssetsActivity : Activity() {
         dialog.setOnShowListener {
             dialog.getButton(-1).setOnClickListener {
                 try {
-                    val amount = BigDecimal(value.text.toString().trim())
-                    if (amount.signum() < 0 || amount.scale() > 2) {
-                        throw IllegalArgumentException("请输入非负金额，最多两位小数")
-                    }
+                    val amount = MoneyValues.parse(value.text.toString().trim(), false)
                     val month = SimpleDateFormat("yyyy-MM", Locale.CHINA).format(Calendar.getInstance().time)
                     val ledger = Ledger(this)
                     try {
